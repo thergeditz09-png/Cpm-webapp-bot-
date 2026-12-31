@@ -1,0 +1,2284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>D3MONOG</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&family=Share+Tech+Mono&family=Inter:wght@500;600;700&display=swap');
+:root{
+  --bg:#020202;--red:#FF003C;--crimson:#650014;--purple:#8A00FF;--violet:#190020;
+  --sky:#38BDF8;--text:#f2eaf6;--muted:#8f8698;
+  --disp:Orbitron,sans-serif;--mono:"Share Tech Mono",monospace;--font:Inter,system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%;background:var(--bg);color:var(--text);font-family:var(--font)}
+body{
+  background:radial-gradient(ellipse 90% 40% at 50% -10%,rgba(255,0,60,.16),transparent 55%),
+    radial-gradient(ellipse 50% 35% at 100% 50%,rgba(138,0,255,.1),transparent 50%),#020202;
+  padding-bottom:78px;overflow-x:hidden;
+}
+#mx{position:fixed;inset:0;z-index:0;opacity:.2;pointer-events:none}
+.scan{position:fixed;left:0;right:0;height:2px;z-index:1;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(255,0,60,.5),rgba(138,0,255,.3),transparent);
+  animation:sy 5.5s linear infinite;opacity:.5}
+@keyframes sy{0%{top:0}100%{top:100%}}
+.dragon-bg{
+  position:fixed;z-index:1;width:min(340px,90vw);pointer-events:none;
+  opacity:.22;filter:blur(2.5px) drop-shadow(0 0 20px rgba(138,0,255,.35));
+  animation:flyD 28s linear infinite;
+}
+.dragon-bg svg{width:100%;height:auto;display:block}
+@keyframes flyD{
+  0%{transform:translate(-30vw,20vh) scaleX(1)}
+  30%{transform:translate(50vw,10vh) scaleX(1)}
+  31%{transform:translate(52vw,45vh) scaleX(-1)}
+  60%{transform:translate(-10vw,60vh) scaleX(-1)}
+  61%{transform:translate(-8vw,35vh) scaleX(1)}
+  100%{transform:translate(-30vw,20vh) scaleX(1)}
+}
+.shell{position:relative;z-index:3;max-width:480px;margin:0 auto;padding:12px 12px 18px}
+
+.hdr{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:10px 4px 14px;border-bottom:1px solid rgba(255,0,60,.28);margin-bottom:12px;
+}
+.brand-row{display:flex;align-items:center;gap:8px;min-width:0}
+.eagle-mini{width:48px;height:32px;flex-shrink:0;filter:drop-shadow(0 0 8px rgba(255,0,60,.45))}
+.eagle-mini .wing-l{transform-origin:80px 55px;animation:fl 1.05s ease-in-out infinite}
+.eagle-mini .wing-r{transform-origin:120px 55px;animation:fr 1.05s ease-in-out infinite}
+@keyframes fl{0%,100%{transform:rotate(0)}50%{transform:rotate(-14deg)}}
+@keyframes fr{0%,100%{transform:rotate(0)}50%{transform:rotate(14deg)}}
+.brand-name{font-family:var(--disp);font-weight:800;font-size:.95rem;letter-spacing:.14em;
+  color:#fff;text-shadow:0 0 16px rgba(255,0,60,.5)}
+.brand-name b{color:var(--red)}
+.brand-sub{font-family:var(--mono);font-size:.55rem;letter-spacing:.18em;color:var(--sky);margin-top:2px}
+.hdr-actions{display:flex;gap:5px;flex-shrink:0}
+.hdr-actions button{
+  border:1px solid rgba(138,0,255,.35);background:rgba(138,0,255,.08);color:#fff;
+  font-family:var(--mono);font-size:.6rem;padding:7px 8px;cursor:pointer;
+}
+#btnOut{border-color:rgba(255,0,60,.45);color:#ff8a9e}
+
+.identity{margin-bottom:12px;padding:12px;background:rgba(8,2,12,.65);border:1px solid rgba(255,0,60,.25)}
+.id-row{display:flex;gap:10px;align-items:center}
+.av{width:48px;height:48px;border:1px solid var(--red);overflow:hidden;flex-shrink:0;
+  display:grid;place-items:center;font-family:var(--disp);font-weight:800;color:var(--red);background:#0a0206;box-shadow:0 0 14px rgba(255,0,60,.3)}
+.av img{width:100%;height:100%;object-fit:cover}
+.nm{font-family:var(--disp);font-size:.88rem;font-weight:700;letter-spacing:.05em}
+.meta{font-family:var(--mono);font-size:.68rem;color:var(--muted);margin-top:3px}
+.subline{display:inline-block;margin-top:5px;font-family:var(--mono);font-size:.66rem;color:var(--sky)}
+.subline.no{color:#ff7a90}
+#btnDetails{margin-left:auto;width:34px;height:34px;border:1px solid rgba(138,0,255,.45);background:rgba(138,0,255,.1);display:grid;place-items:center;cursor:pointer;flex-shrink:0}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.06)}
+.metrics .k{font-family:var(--mono);font-size:.52rem;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+.metrics .v{font-family:var(--mono);font-size:.74rem;margin-top:2px;word-break:break-all;color:#fff}
+
+.quick-3d{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.q3d{
+  min-width:0;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:6px;cursor:pointer;font-family:var(--mono);font-size:.55rem;font-weight:700;color:#fff;
+  background:rgba(0,0,0,.55);border:1px solid rgba(255,0,60,.4);box-shadow:0 0 12px rgba(255,0,60,.1);
+}
+.q3d .q-em{font-size:1.05rem;margin-bottom:4px}
+.quick-3d.locked .q3d{opacity:.35;pointer-events:none}
+
+.lock{display:none;margin-bottom:10px;padding:8px 10px;font-family:var(--mono);font-size:.72rem;color:#ff9aab;border:1px solid rgba(255,0,60,.35);background:rgba(255,0,60,.08)}
+.search-box{display:flex;align-items:center;gap:8px;margin-bottom:12px;padding:10px;background:rgba(0,0,0,.5);border:1px solid rgba(138,0,255,.3)}
+.search-box input{flex:1;min-width:0;border:0;background:0;outline:0;color:#fff;font-family:var(--mono);font-size:.8rem}
+.search-box .clear{border:0;background:0;color:var(--muted);cursor:pointer}
+#noResults{display:none;text-align:center;color:var(--muted);padding:12px;font-family:var(--mono);font-size:.78rem}
+
+/* SQUARE OPTION GRID */
+.feat-section{margin-bottom:8px}
+.cat-label{font-family:var(--disp);font-size:.58rem;letter-spacing:.2em;color:var(--red);margin:12px 0 8px}
+.feat-grid{
+  display:grid !important;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px !important;
+}
+@media(min-width:420px){.feat-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.row.sq,.row{
+  display:flex !important;flex-direction:column !important;align-items:center;justify-content:center;
+  aspect-ratio:1;width:100%;min-width:0;padding:10px 6px;text-align:center;cursor:pointer;
+  background:rgba(5,2,8,.75);border:1px solid rgba(255,0,60,.32);
+  box-shadow:0 0 14px rgba(138,0,255,.08),inset 0 0 20px rgba(0,0,0,.25);
+  color:var(--sky) !important;font-size:.72rem;font-weight:700;line-height:1.25;
+  transition:border-color .15s,box-shadow .15s,transform .12s;
+}
+.row.sq:active,.row:active{border-color:var(--purple);box-shadow:0 0 18px rgba(138,0,255,.25);transform:scale(.97)}
+.row .ico{
+  width:36px;height:36px;margin-bottom:8px;border-radius:4px;flex-shrink:0;
+  display:grid;place-items:center;
+}
+.row .ico svg{width:16px;height:16px}
+.row-tag{display:none !important}
+#menu.locked .row{opacity:.35;pointer-events:none}
+
+.mob-rail{
+  position:fixed;bottom:0;left:0;right:0;z-index:50;display:flex;gap:4px;overflow-x:auto;
+  padding:8px 8px calc(8px + env(safe-area-inset-bottom));
+  background:rgba(2,2,2,.95);border-top:1px solid rgba(255,0,60,.35);
+  backdrop-filter:blur(12px);-webkit-overflow-scrolling:touch;
+}
+.mob-rail button{flex:0 0 auto;padding:8px 12px;border:1px solid transparent;background:0;cursor:pointer;
+  font-family:var(--mono);font-size:.62rem;letter-spacing:.06em;color:var(--muted)}
+.mob-rail button.active{color:#fff;border-color:rgba(255,0,60,.5);background:rgba(255,0,60,.14)}
+
+.toast{display:none;position:fixed;left:50%;bottom:82px;transform:translateX(-50%);z-index:200;max-width:90%;padding:10px 14px;background:#0c0408;border:1px solid var(--red);color:#fff;font-family:var(--mono);font-size:.76rem;text-align:center}
+.modal-bg{display:none;position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.88);align-items:center;justify-content:center;padding:14px}
+.modal-bg.show{display:flex}
+.modal{width:100%;max-width:360px;padding:16px;background:#0a040e;border:1px solid rgba(255,0,60,.4)}
+.modal h3{font-family:var(--disp);font-size:.72rem;letter-spacing:.1em;color:var(--red);margin-bottom:8px}
+.modal input,.modal select{width:100%;margin:5px 0;padding:11px;border:1px solid rgba(138,0,255,.35);background:#020202;color:#fff;font-family:var(--mono);font-size:.84rem;outline:0}
+.modal .btn{width:100%;margin-top:8px;padding:12px;border:0;cursor:pointer;background:linear-gradient(90deg,var(--crimson),var(--red) 40%,var(--purple));color:#fff;font-family:var(--disp);font-size:.7rem;letter-spacing:.1em;font-weight:700}
+.modal .btn.sec{background:#121016;border:1px solid #333;color:var(--muted);font-family:var(--mono);letter-spacing:0}
+.progress{height:3px;background:#1a1015;margin:8px 0;overflow:hidden}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--red),var(--sky))}
+.prog-modal{display:none;position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.9);align-items:center;justify-content:center;padding:16px}
+.prog-modal.show{display:flex}
+.prog-mini{display:none;position:fixed;bottom:70px;left:10px;right:10px;z-index:110;background:#0a040e;border:1px solid var(--red);padding:10px}
+.prog-mini.show{display:block}
+#plans .plan-row{padding:10px;margin:6px 0;border:1px solid rgba(255,0,60,.3);background:#060308}
+#plans .plan-row .buy{width:100%;padding:10px;border:0;cursor:pointer;background:linear-gradient(90deg,var(--red),var(--purple));color:#fff;font-family:var(--disp);letter-spacing:.08em}
+
+
+.metrics{
+  display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin-top:14px;
+  padding-top:12px;border-top:1px solid rgba(255,255,255,.06);
+}
+
+
+.quick-3d{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:14px}
+
+#plans .plan-row{padding:10px;margin:6px 0;border:1px solid rgba(255,0,60,.3);background:#060308}
+
+#plans .plan-row .buy{width:100%;padding:10px;border:0;cursor:pointer;
+  background:linear-gradient(90deg,var(--red),var(--purple));color:#fff;font-family:var(--disp);letter-spacing:.08em}
+
+
+
+
+.metrics{
+  display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;margin-top:14px;
+  padding-top:12px;border-top:1px solid rgba(255,255,255,.06);
+}
+
+
+
+/* quick actions */
+.quick-3d{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:14px;
+}
+
+
+#plans .plan-row{padding:10px;margin:6px 0;border:1px solid rgba(208,0,38,.3);border-radius:6px;background:#080508}
+
+
+#plans .plan-row .buy{width:100%;padding:10px;border:none;border-radius:6px;cursor:pointer;
+  background:linear-gradient(90deg,var(--blood),var(--neon));color:#fff;font-family:var(--display);letter-spacing:.08em}
+
+
+
+
+  .wrap{max-width:920px;display:grid;grid-template-columns:180px 1fr;gap:16px;align-items:start}
+
+
+
+
+.stats{
+  display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px;
+}
+
+
+
+
+/* QUICK - fixed 4 equal, no overflow */
+.quick-3d{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:10px;
+}
+
+
+
+  .feat-grid{display:grid !important;grid-template-columns:1fr 1fr !important}
+
+
+
+#plans .plan-row{padding:10px;margin:6px 0;border:1px solid var(--line);background:#080508}
+
+
+
+#plans .plan-row .buy{width:100%;padding:10px;border:none;background:linear-gradient(90deg,var(--blood),var(--purple));color:#fff;font-family:var(--display);letter-spacing:.08em;cursor:pointer}
+
+
+
+
+
+
+/* LAYOUT */
+.hq-body{display:grid;grid-template-columns:1fr;gap:0}
+
+
+
+
+  .hq-body{grid-template-columns:200px 1fr}
+
+
+
+
+/* WELCOME / DOSSIER */
+.dossier{
+  display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:16px;
+}
+
+
+
+.dossier{grid-template-columns:1.2fr .8fr}
+
+
+
+
+.ledger{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+
+
+
+
+/* QUICK OPS */
+.quick-3d{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px;
+}
+
+
+
+.empire-ops,.feat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+
+
+
+#plans .plan-row{padding:12px;margin:8px 0;border:1px solid rgba(176,0,32,.3);background:rgba(0,0,0,.35)}
+
+
+
+
+#plans .plan-row .buy{width:100%;padding:10px;border:none;cursor:pointer;background:linear-gradient(90deg,var(--blood),var(--royal));color:#fff;font-family:var(--display);letter-spacing:.1em}
+
+
+
+
+
+/* preserved widgets */
+
+  .feat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+
+
+
+
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;position:relative;z-index:1}
+
+
+
+
+.stats{grid-template-columns:repeat(3,1fr)}
+
+
+
+
+
+.quick-3d{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+
+
+
+
+
+.maps-modal{max-width:380px;max-height:92vh;overflow:auto}
+
+
+
+
+
+.prefix-modal{max-width:380px}
+
+
+
+
+
+#plans .plan-row{padding:12px;margin:8px 0;border-radius:14px;border:1px solid var(--line2);background:rgba(0,0,0,.3)}
+
+
+
+
+
+#plans .plan-row .title{font-size:.95rem;margin-bottom:2px;font-weight:800}
+
+
+
+
+
+#plans .plan-row .sub{font-size:.72rem;margin-bottom:8px;color:var(--muted)}
+
+
+
+
+
+#plans .plan-row .buy{padding:10px;font-size:.88rem;border-radius:11px;width:100%;border:none;background:var(--grad);color:#fff;font-weight:800;cursor:pointer}
+
+
+
+
+
+.design-modal{max-width:360px;max-height:90dvh;overflow-y:auto;background:linear-gradient(180deg,#1a0f22,#0e0814);border:1px solid var(--line2)}
+
+
+
+
+
+.rb-modal{max-width:360px;max-height:88dvh;overflow-y:auto}
+
+
+
+
+
+/* keep map/rb utility classes from breaking */
+.map-preset{display:flex;align-items:center;gap:10px;width:100%;padding:12px;margin:6px 0;border-radius:12px;border:1px solid var(--line2);background:rgba(0,0,0,.3);color:var(--text);cursor:pointer}
+
+
+
+
+
+.map-num{font-family:var(--mono);color:var(--purple);font-weight:700}
+
+
+
+
+
+.map-arrow{margin-left:auto;opacity:.5}
+
+
+
+
+
+.map-photo{width:100%;border-radius:12px;max-height:180px;object-fit:cover;background:#111}
+
+
+
+
+
+.maps-sub{color:var(--muted);font-size:.85rem}
+
+
+
+
+
+
+
+/* preserved modal/widget styles */
+
+
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+
+
+
+
+
+
+
+/* Quick 3D Buttons */
+.quick-3d{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px;
+}
+
+
+
+
+
+
+
+
+/* Inject Maps presets */
+.maps-modal{max-width:380px;max-height:92vh;overflow:auto}
+
+
+
+
+
+
+.maps-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+
+
+
+
+
+
+.maps-count{border:1px solid rgba(0,255,157,.45);color:var(--emerald);border-radius:99px;padding:4px 10px;font-family:var(--mono);font-size:.68rem;font-weight:800;white-space:nowrap}
+
+
+
+
+
+
+.maps-sub{font-family:var(--mono);color:var(--muted);font-size:.78rem;line-height:1.45;margin:4px 0 12px}
+
+
+
+
+
+
+.maps-warn{background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.55);color:#fcd34d;border-radius:12px;padding:11px 12px;font-size:.78rem;line-height:1.45;text-align:center;margin-bottom:12px}
+
+
+
+
+
+
+.map-preset{width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:#0a1f1a;border:1px solid rgba(0,255,157,.28);color:var(--text);border-radius:14px;padding:12px;margin:8px 0;cursor:pointer;font-family:var(--mono);font-weight:800}
+
+
+
+
+
+
+.map-num{background:linear-gradient(145deg,#34d399,#059669);color:#03111c;border-radius:10px;padding:10px 12px;font-weight:900}
+
+
+
+
+
+
+.map-arrow{margin-left:auto;color:var(--emerald)}
+
+
+
+
+
+
+.map-photo{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:linear-gradient(145deg,#134e4a,#581c87);display:flex;align-items:center;justify-content:center;font-size:2rem;margin-bottom:12px}
+
+
+
+
+
+
+.map-name{font-size:1.05rem;font-weight:900;margin:4px 0}
+
+
+
+
+
+
+.map-desc{font-family:var(--mono);color:var(--muted);font-size:.78rem;margin-bottom:10px}
+
+
+
+
+
+
+
+
+.prefix-modal{max-width:380px}
+
+
+
+
+
+
+.prefix-modal h3{font-size:1.15rem}
+
+
+
+
+
+
+.prefix-text{font-family:var(--mono);color:var(--muted);font-size:.82rem;line-height:1.5;margin:8px 0}
+
+
+
+
+
+
+.prefix-count{font-family:var(--mono);color:var(--muted);font-size:.72rem;text-align:right;margin-top:-4px}
+
+
+
+
+
+
+.prefix-actions{display:flex;gap:10px}
+
+
+
+
+
+
+.prefix-actions .btn{flex:1}
+
+
+
+
+
+
+.prog-card{
+  background:#0d1424;border:1px solid rgba(0,229,255,.35);border-radius:18px;
+  padding:22px 18px;width:100%;max-width:325px;text-align:center;
+}
+
+
+
+
+
+
+.prog-card h3{font-family:var(--mono);margin:0 0 6px;font-size:.92rem;letter-spacing:.08em;color:var(--cyan)}
+
+
+
+
+
+
+.prog-pct{
+  font-family:var(--mono);font-size:2.3rem;font-weight:800;
+  background:linear-gradient(135deg,var(--cyan),var(--emerald));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;margin:8px 0;
+}
+
+
+
+
+
+
+.prog-bar{height:9px;background:#060a13;border-radius:99px;overflow:hidden;margin:14px 0 10px}
+
+
+
+
+
+
+.prog-bar>i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#3b82f6,var(--cyan),var(--emerald));border-radius:99px;transition:width .2s}
+
+
+
+
+
+
+.prog-msg{font-family:var(--mono);font-size:.76rem;color:var(--muted);min-height:2.2em}
+
+
+
+
+
+
+
+.plan-row{
+  background:linear-gradient(160deg,#0a1420,#071018);border:1.5px solid rgba(16,185,129,.55);
+  border-radius:16px;padding:14px;margin:10px 0;box-shadow:0 0 18px rgba(16,185,129,.18);
+}
+
+
+
+
+
+
+.plan-row .title{font-size:1.05rem;font-weight:800;letter-spacing:.04em;margin-bottom:4px;color:#d1fae5}
+
+
+
+
+
+
+.plan-row .sub{font-family:var(--mono);font-size:.78rem;color:#9fb3c8;margin-bottom:10px}
+
+
+
+
+
+
+.plan-row .prices{display:flex;gap:8px;flex-wrap:wrap}
+
+
+
+
+
+
+.plan-row .buy{flex:1;background:linear-gradient(135deg,#10b981,#047857);border:1.5px solid rgba(110,231,183,.7);
+  border-radius:12px;color:#fff;font-weight:800;padding:13px;font-size:.95rem;cursor:pointer}
+
+
+
+
+
+
+#plans .plan-row{padding:10px 12px;margin:8px 0;border-radius:14px}
+
+
+
+
+
+
+#plans .plan-row .title{font-size:.95rem;margin-bottom:2px}
+
+
+
+
+
+
+#plans .plan-row .sub{font-size:.72rem;margin-bottom:8px}
+
+
+
+
+
+
+#plans .plan-row .buy{padding:10px;font-size:.88rem;border-radius:11px}
+
+
+
+
+
+
+
+/* Generate Account with Design */
+.design-modal{max-width:360px;max-height:90dvh;overflow-y:auto;overscroll-behavior:contain;background:linear-gradient(180deg,#06231b,#04140f);border:1px solid #14b8a6}
+
+
+
+
+
+
+.design-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+
+
+
+
+
+
+.design-head h3{color:#5eead4;margin:0;font-size:21px;line-height:1.2}
+
+
+
+
+
+
+.design-count{border:1px solid #14b8a6;color:#99f6e4;border-radius:999px;padding:5px 10px;font-size:11px;font-weight:800;white-space:nowrap}
+
+
+
+
+
+
+.design-sub{color:#a7f3d0;font-size:14px;margin:8px 0 14px}
+
+
+
+
+
+
+.design-chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px}
+
+
+
+
+
+
+.design-chip{flex:0 0 auto;border:1px solid #2dd4bf;background:transparent;color:#ccfbf1;border-radius:999px;padding:8px 14px;font-weight:700;cursor:pointer}
+
+
+
+
+
+
+.design-chip.on{background:linear-gradient(90deg,#2dd4bf,#22c55e);color:#022c22;border-color:transparent}
+
+
+
+
+
+
+.design-item{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:rgba(20,184,166,.10);border:1px solid rgba(45,212,191,.35);border-radius:16px;padding:14px;margin-top:10px;color:#ecfdf5;cursor:pointer;box-sizing:border-box}
+
+
+
+
+
+
+.design-num{background:linear-gradient(145deg,#2dd4bf,#059669);color:#022c22;font-weight:900;border-radius:12px;padding:14px 12px;font-size:16px}
+
+
+
+
+
+
+.design-name{font-weight:800;font-size:16px}
+
+
+
+
+
+
+.design-desc{color:#a7f3d0;font-size:13px;margin:3px 0 7px}
+
+
+
+
+
+
+.design-cat{display:inline-block;border:1px solid #14b8a6;color:#99f6e4;border-radius:999px;padding:3px 10px;font-size:10px;font-weight:800;letter-spacing:.06em}
+
+
+
+
+
+
+.design-arrow{margin-left:auto;color:#5eead4;font-size:20px}
+
+
+
+
+
+
+.design-pager{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px;color:#a7f3d0;font-size:13px}
+
+
+
+
+
+
+.design-pager button{border:1px solid #2dd4bf;background:transparent;color:#ccfbf1;border-radius:12px;padding:9px 14px;font-weight:800;cursor:pointer}
+
+
+
+
+
+
+.design-pager button:disabled{opacity:.35}
+
+
+
+
+
+
+.design-pager button.next{background:linear-gradient(90deg,#2dd4bf,#22c55e);color:#022c22;border-color:transparent}
+
+
+
+
+
+
+
+.rb-modal{max-width:360px;max-height:88dvh;overflow-y:auto;overscroll-behavior:contain}
+
+
+
+
+
+
+.rb-presets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+
+
+
+
+
+
+.rb-preset{background:rgba(20,24,40,.85);border:1px solid rgba(120,90,255,.45);border-radius:12px;padding:8px 4px;color:#fff;font-size:.78rem;cursor:pointer}
+
+
+
+
+
+
+.rb-preset.sel{border-color:#2ee6a8;box-shadow:0 0 0 1px #2ee6a8 inset}
+
+
+
+
+
+
+.rb-dots{display:flex;justify-content:center;gap:3px;margin-bottom:4px}
+
+
+
+
+
+
+.rb-dots i{width:11px;height:11px;border-radius:50%;display:block}
+
+
+
+
+
+
+.rb-row{display:flex;gap:8px;margin:8px 0}
+
+
+
+
+
+
+.rb-row input{flex:1;min-width:0}
+
+
+
+
+
+
+.rb-green{background:linear-gradient(145deg,#2ee6a8,#0ea86e);color:#04241a;border:0;border-radius:12px;padding:10px 14px;font-weight:700;cursor:pointer;white-space:nowrap}
+
+
+
+
+
+
+.rb-palette{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:8px 0}
+
+
+
+
+
+
+.rb-color{background:rgba(20,24,40,.85);border:1px solid rgba(120,90,255,.4);border-radius:12px;padding:7px 2px;color:#fff;font-size:.7rem;cursor:pointer}
+
+
+
+
+
+
+.rb-color.sel{border-color:#2ee6a8;box-shadow:0 0 0 1px #2ee6a8 inset}
+
+
+
+
+
+
+.rb-color i{width:24px;height:24px;border-radius:50%;display:block;margin:0 auto 3px}
+
+
+
+
+
+
+.rb-preview{min-height:26px;font-size:1.05rem;font-weight:700;text-align:center;padding:6px;word-break:break-all}
+
+
+
+
+
+
+.rb-segs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+
+
+
+
+
+
+.rb-seg{border:1px solid rgba(255,255,255,.25);border-radius:9px;padding:4px 8px;font-size:.8rem;cursor:pointer;background:rgba(20,24,40,.85)}
+
+
+
+
+
+
+.rb-head{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+</style>
+</head>
+<body>
+<canvas id="mx"></canvas>
+<div class="scan"></div>
+<div class="dragon-bg"><svg class="dragon-svg" viewBox="0 0 320 140" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs><linearGradient id="dg" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#8A00FF"/><stop offset="55%" stop-color="#FF003C"/><stop offset="100%" stop-color="#8A00FF"/></linearGradient></defs>
+  <g fill="url(#dg)">
+    <path d="M36 72 C58 38, 95 32, 125 55 C148 36, 180 32, 208 55 C238 38, 268 48, 292 72 C268 78, 248 84, 222 78 C200 96, 168 100, 148 82 C126 100, 96 94, 76 78 C58 84, 46 78, 36 72 Z"/>
+    <path d="M292 72 L318 52 L306 74 L322 90 L292 80 Z"/>
+    <circle cx="52" cy="62" r="3.2" fill="#38BDF8"/>
+  </g>
+</svg></div>
+
+<div class="shell">
+  <header class="hdr">
+    <div class="brand-row">
+      <div class="eagle-mini"><svg class="eagle-svg" viewBox="0 0 200 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs><linearGradient id="eg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#8A00FF"/><stop offset="100%" stop-color="#FF003C"/></linearGradient></defs>
+  <g class="wing wing-l"><path d="M88 58 Q35 15 8 48 Q42 52 80 65 Z" fill="url(#eg)"/></g>
+  <g class="wing wing-r"><path d="M112 58 Q165 15 192 48 Q158 52 120 65 Z" fill="url(#eg)"/></g>
+  <g fill="#12060c" stroke="#FF003C" stroke-width="1.1">
+    <ellipse cx="100" cy="64" rx="20" ry="14"/>
+    <path d="M100 50 L107 28 L100 34 L93 28 Z" fill="#FF003C"/>
+    <path d="M116 60 L140 72 L118 72 Z" fill="#650014"/>
+  </g>
+</svg></div>
+      <div>
+        <div class="brand-name">D3MON<b>OG</b></div>
+        <div class="brand-sub">CPM CONTROL</div>
+      </div>
+    </div>
+    <div class="hdr-actions">
+      <button type="button" id="btnLang">LANG</button>
+      <button type="button" id="btnSub">★ SUB</button>
+      <button type="button" id="btnOut">EXIT</button>
+    </div>
+  </header>
+
+  <section class="identity">
+    <div class="id-row">
+      <div class="av" id="av">P</div>
+      <div style="min-width:0;flex:1">
+        <div class="nm" id="tgName">—</div>
+        <div class="meta"><span id="tgUser">@—</span> · UID <span id="tgId">—</span></div>
+        <div class="subline" id="subLine">Subscription —</div>
+      </div>
+      <button type="button" id="btnDetails" title="Details">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>
+      </button>
+    </div>
+    <div class="metrics stats">
+      <div><div class="k">Gmail</div><div class="v" id="cpmEmail">—</div></div>
+      <div><div class="k">CPM Name</div><div class="v" id="cpmName">—</div></div>
+      <div><div class="k">CPM ID</div><div class="v" id="cpmId">—</div></div>
+      <div><div class="k">Money</div><div class="v" id="cpmMoney">—</div></div>
+      <div><div class="k">Coins</div><div class="v" id="cpmCoin">—</div></div>
+    </div>
+  </section>
+
+  <div class="quick-3d" id="quick3d">
+    <button type="button" class="q3d" data-a="eco_money"><span class="q-em">💸</span>+50M</button>
+    <button type="button" class="q3d" data-a="eco_coin"><span class="q-em">🪙</span>+500K</button>
+    <button type="button" class="q3d" data-a="unl_all"><span class="q-em">⚡</span>ALL UNL</button>
+    <button type="button" class="q3d" data-a="acc_refresh"><span class="q-em">🔄</span>SYNC</button>
+  </div>
+
+  <div class="lock" id="lock">No active subscription — ★ SUB or @D3MONAG</div>
+
+  <div class="search-box">
+    <span style="color:var(--sky);font-family:var(--mono)">></span>
+    <input id="fnSearch" type="search" placeholder="search ops…" autocomplete="off">
+    <button type="button" class="clear" id="fnSearchClear">✕</button>
+  </div>
+  <div id="noResults">No matches</div>
+
+  <div id="menu">
+
+
+
+
+
+<section class="feat-section" id="sec-account" data-sec="account">
+<div class="cat-label"><span></span>Account</div>
+<div class="feat-grid">
+
+    <button class="row sq" data-a="acc_name"><span class="ico" style="background:linear-gradient(145deg,#8b5cf6,#4338ca)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg></span>Change name<span class="row-tag">✍️ ID</span></button>
+    <button class="row sq" data-a="acc_custom_rainbow_name"><span class="ico" style="background:linear-gradient(145deg,#f43f5e,#8b5cf6,#06b6d4)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17a9 9 0 0 1 18 0"></path><path d="M6.5 17a5.5 5.5 0 0 1 11 0"></path><path d="M10 17a2 2 0 0 1 4 0"></path></svg></span>Custom Rainbow Name<span class="row-tag">🌈 FX</span></button>
+    <button class="row sq" data-a="acc_id"><span class="ico" style="background:linear-gradient(145deg,#0ea5e9,#1e3a8a)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"></rect><circle cx="8" cy="12" r="2"></circle><path d="M13 9.5h6M13 13h4.5"></path></svg></span>Change ID<span class="row-tag">🪪 TAG</span></button>
+    <button class="row sq" data-a="acc_custom_rainbow_id"><span class="ico" style="background:linear-gradient(145deg,#00e5ff,#6366f1,#ec4899)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5.5" width="19" height="13" rx="2.5"></rect><path d="M6.5 14.5a5.5 5.5 0 0 1 11 0"></path></svg></span>Custom Rainbow ID<span class="row-tag">✨ RGB</span></button>
+    <button class="row sq" data-a="acc_email"><span class="ico" style="background:linear-gradient(145deg,#38bdf8,#0369a1)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"></rect><path d="m3 6.5 9 6.5 9-6.5"></path></svg></span>Change email<span class="row-tag">📧 MAIL</span></button>
+    <button class="row sq" data-a="acc_pass"><span class="ico" style="background:linear-gradient(145deg,#64748b,#1e293b)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2.5"></rect><path d="M8 11V7.5a4 4 0 0 1 8 0V11"></path></svg></span>Change password<span class="row-tag">🔐 KEY</span></button>
+    <button class="row sq" data-a="acc_rank"><span class="ico" style="background:linear-gradient(145deg,#fbbf24,#b45309)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18 5.2 7.5l4.8 4.5L12 5.5l2 6.5 4.8-4.5L21 18H3Z"></path><path d="M4 20.5h16"></path></svg></span>King rank<span class="row-tag">👑 VIP</span></button>
+    <button class="row sq" data-a="acc_refresh"><span class="ico" style="background:linear-gradient(145deg,#00e5ff,#0284c7)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8.5 8.5 0 0 1-14.5 6"></path><path d="M3.5 12A8.5 8.5 0 0 1 18 6"></path><path d="M18 2.5v3.5h-3.5"></path><path d="M6 21.5V18h3.5"></path></svg></span>Refresh account<span class="row-tag">🔄 SYNC</span></button>
+
+    
+</div></section>
+<section class="feat-section" id="sec-economy" data-sec="economy">
+<div class="cat-label"><span></span>Economy</div>
+<div class="feat-grid">
+
+    <button class="row sq" data-a="eco_money"><span class="ico" style="background:linear-gradient(145deg,#00ff9d,#047857)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2.5"></rect><circle cx="12" cy="12" r="2.6"></circle></svg></span>Money 50M<span class="row-tag">💵 +50M</span></button>
+    <button class="row sq" data-a="eco_coin"><span class="ico" style="background:linear-gradient(145deg,#fbbf24,#b45309)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="7" rx="7.5" ry="3.5"></ellipse><path d="M4.5 7v5c0 1.9 3.4 3.5 7.5 3.5s7.5-1.6 7.5-3.5V7"></path><path d="M4.5 12v5c0 1.9 3.4 3.5 7.5 3.5s7.5-1.6 7.5-3.5v-5"></path></svg></span>Coins 500K<span class="row-tag">🪙 +500K</span></button>
+    <button class="row sq" data-a="eco_money_c"><span class="ico" style="background:linear-gradient(145deg,#10b981,#065f46)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6.5" width="14.5" height="11" rx="2"></rect><circle cx="9.75" cy="12" r="2.2"></circle><path d="M19.5 8.5v5M17 11h5"></path></svg></span>Custom money<span class="row-tag">💰 MAX</span></button>
+    <button class="row sq" data-a="eco_coin_c"><span class="ico" style="background:linear-gradient(145deg,#f59e0b,#78350f)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9.5" cy="12" r="6.5"></circle><path d="M18.5 7.5v4M16.5 9.5h4"></path></svg></span>Custom coins<span class="row-tag">✨ MAX</span></button>
+
+    
+</div></section>
+<section class="feat-section" id="sec-unlocks" data-sec="unlocks">
+<div class="cat-label"><span></span>Unlocks</div>
+<div class="feat-grid">
+
+    <button class="row sq" data-a="unl_w16"><span class="ico" style="background:linear-gradient(145deg,#ff3b5c,#991b1b)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11h2l2-3h10l2 3h2v6h-2l-1.5 2H6.5L5 17H3v-6Z"></path><path d="M9 14h6"></path></svg></span>W16 engine<span class="row-tag">🔥 W16</span></button>
+    <button class="row sq" data-a="unl_smoke"><span class="ico" style="background:linear-gradient(145deg,#94a3b8,#334155)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 19a3.5 3.5 0 0 1-.4-7A4.5 4.5 0 0 1 14.8 10a3.5 3.5 0 0 1 2.7 6.3"></path><path d="M12 19h6.5"></path></svg></span>Smoke<span class="row-tag">💨 DRIFT</span></button>
+    <button class="row sq" data-a="unl_fuel"><span class="ico" style="background:linear-gradient(145deg,#00e5ff,#1d4ed8)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v15"></path><path d="M3 20h13"></path><rect x="6.5" y="6.5" width="6" height="4.5" rx="1"></rect></svg></span>Max fuel<span class="row-tag">⛽ 100%</span></button>
+    <button class="row sq" data-a="unl_damage"><span class="ico" style="background:linear-gradient(145deg,#00ff9d,#0f766e)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5 4.5 6v5.5c0 5.2 3.2 9.4 7.5 10.5 4.3-1.1 7.5-5.3 7.5-10.5V6L12 2.5Z"></path><path d="m8.8 12.2 2.2 2.2 4.4-4.6"></path></svg></span>No damage<span class="row-tag">🛡️ GOD</span></button>
+    <button class="row sq" data-a="unl_horns"><span class="ico" style="background:linear-gradient(145deg,#fb923c,#b45309)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h3.5l6.5 4.5V5.5L7.5 10H4Z"></path><path d="M17.5 8.5a5 5 0 0 1 0 7"></path></svg></span>Horns<span class="row-tag">📣 LOUD</span></button>
+    <button class="row sq" data-a="unl_anim"><span class="ico" style="background:linear-gradient(145deg,#fb7185,#9f1239)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.2"></circle><path d="M12 7.5v5.5"></path><path d="m7.5 10.5 4.5 2 4.5-2"></path><path d="m12 13-3.5 7.5"></path><path d="m12 13 3.5 7.5"></path></svg></span>Animations<span class="row-tag">🕺 MOVE</span></button>
+    <button class="row sq" data-a="unl_houses"><span class="ico" style="background:linear-gradient(145deg,#3b82f6,#1e3a8a)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m2.5 11.5 9.5-8 9.5 8"></path><path d="M5.5 10v9.5h13V10"></path><path d="M10 19.5v-5h4v5"></path></svg></span>All houses<span class="row-tag">🏠 ALL</span></button>
+    <button class="row sq" data-a="unl_wheels"><span class="ico" style="background:linear-gradient(145deg,#71717a,#27272a)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="5.5"></circle><circle cx="12" cy="12" r="1.8" fill="#fff"></circle></svg></span>Wheels<span class="row-tag">🛞 RIM</span></button>
+    <button class="row sq" data-a="unl_levels"><span class="ico" style="background:linear-gradient(145deg,#facc15,#a16207)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v6.5a5 5 0 0 1-10 0V4Z"></path><path d="M12 15.5V19M8.5 19.5h7"></path></svg></span>Complete levels<span class="row-tag">🏆 PRO</span></button>
+    <button class="row sq" data-a="unl_clothes"><span class="ico" style="background:linear-gradient(145deg,#c084fc,#6b21a8)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 4h7l4 3-2.5 3.5L15.5 9v11h-7V9l-1.5 1.5L4.5 7l4-3Z"></path></svg></span>All clothes<span class="row-tag">👕 FIT</span></button>
+    <button class="row sq" data-a="unl_all"><span class="ico" style="background:linear-gradient(145deg,#00e5ff,#00ff9d)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 4.5 13.5 11.5 13.5 10.5 22 19.5 10.5 12.5 10.5 13 2"></polygon></svg></span>Execute all unlocks<span class="row-tag">⚡ MEGA</span></button>
+
+    
+</div></section>
+<section class="feat-section" id="sec-vehicles" data-sec="vehicles">
+<div class="cat-label"><span></span>Vehicles</div>
+<div class="feat-grid">
+
+    <button class="row sq" data-a="veh_all"><span class="ico" style="background:linear-gradient(145deg,#0ea5e9,#1d4ed8)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13.5 6.8 8.5A2 2 0 0 1 8.7 7h6.6a2 2 0 0 1 1.9 1.5L19 13.5"></path><path d="M3 13.5h18v4h-2M5 17.5H3"></path><circle cx="7" cy="17.5" r="2"></circle><circle cx="17" cy="17.5" r="2"></circle></svg></span>Unlock all cars<span class="row-tag">🚗 GARAGE</span></button>
+    <button class="row sq" data-a="veh_one"><span class="ico" style="background:linear-gradient(145deg,#38bdf8,#0284c7)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 13.5 6.2 8.8A2 2 0 0 1 8.1 7.5h5.8a2 2 0 0 1 1.9 1.3l1.7 4.7"></path><path d="M3 13.5h15v3.5h-1.8M5.2 17H3"></path><circle cx="6.8" cy="17" r="1.8"></circle><circle cx="15.2" cy="17" r="1.8"></circle></svg></span>Unlock single car<span class="row-tag">🚘 +1</span></button>
+    <button class="row sq" data-a="veh_w124"><span class="ico" style="background:linear-gradient(145deg,#2563eb,#1e3a8a)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 13.5 6 8.5h10.5l3.5 5"></path><path d="M2.5 13.5h19v3.8h-2M5 17.3H2.5"></path><circle cx="6.8" cy="17.3" r="1.9"></circle><circle cx="17.5" cy="17.3" r="1.9"></circle></svg></span>Unlock W124<span class="row-tag">🏎️ W124</span></button>
+    <button class="row sq" data-a="veh_camry"><span class="ico" style="background:linear-gradient(145deg,#6366f1,#3730a3)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 14 5.8 8.8c.5-1.1 1.6-1.8 2.8-1.8h6.8c1.2 0 2.3.7 2.8 1.8L20.5 14"></path><path d="M2.5 14h19v3.5h-1.8M5.2 17.5H2.5"></path><circle cx="7" cy="17.5" r="1.9"></circle><circle cx="17" cy="17.5" r="1.9"></circle></svg></span>Unlock Camry<span class="row-tag">🚙 CAMRY</span></button>
+    <button class="row sq" data-a="veh_siren"><span class="ico" style="background:linear-gradient(145deg,#ff3b5c,#b91c1c)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 17v-3.5a4.5 4.5 0 0 1 9 0V17"></path><path d="M5 17h14v2.5H5z"></path><path d="M12 3v2"></path></svg></span>Siren all cars<span class="row-tag">🚨 ALL</span></button>
+    <button class="row sq" data-a="veh_siren_one"><span class="ico" style="background:linear-gradient(145deg,#fb7185,#9f1239)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 17v-3a4 4 0 0 1 8 0v3"></path><path d="M6 17h12v2.5H6z"></path><path d="M19.5 6.5v4M17.5 8.5h4"></path></svg></span>Siren one car<span class="row-tag">🚨 +1</span></button>
+
+    
+</div></section>
+<section class="feat-section" id="sec-bumper" data-sec="bumper">
+<div class="cat-label"><span></span>Bumper</div>
+<div class="feat-grid">
+
+    <button class="row sq" data-a="bump_one"><span class="ico" style="background:linear-gradient(145deg,#f97316,#c2410c)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11.5h17c1 0 1.5.7 1.5 1.6v2.4c0 .8-.6 1.5-1.5 1.5h-17c-.9 0-1.5-.7-1.5-1.5v-2.4c0-.9.5-1.6 1.5-1.6Z"></path><path d="m17.5 4.5-3.5 3.5M14 4.5l3.5 3.5"></path></svg></span>Remove bumper<span class="row-tag">🛠️ ONE</span></button>
+    <button class="row sq" data-a="bump_all"><span class="ico" style="background:linear-gradient(145deg,#fb923c,#9a3412)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="4" rx="1.5"></rect><rect x="3" y="11" width="18" height="4" rx="1.5"></rect><path d="M7 18.5h10"></path></svg></span>Remove bumper all cars<span class="row-tag">🛠️ ALL</span></button>
+
+    
+</div></section>
+<section class="feat-section" id="sec-vinyl-cars" data-sec="vinyl-cars">
+<div class="cat-label"><span></span>Vinyl & Cars</div>
+<div class="feat-grid">
+
+    <button class="row sq" data-a="vinyl_one"><span class="ico" style="background:linear-gradient(145deg,#14b8a6,#0f766e)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.1 4.4L19 8.1l-3.5 3.4.8 4.8L12 14l-4.3 2.3.8-4.8L5 8.1l4.9-.7L12 3Z"></path></svg></span>Transfer vinyl — one car<span class="row-tag">🎨 +1</span></button>
+    <button class="row sq" data-a="vinyl_all"><span class="ico" style="background:linear-gradient(145deg,#2dd4bf,#115e59)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"></circle><circle cx="12" cy="12" r="4.5"></circle><circle cx="12" cy="12" r="1.4" fill="#fff"></circle></svg></span>Transfer vinyl — all matching cars<span class="row-tag">🎨 ALL</span></button>
+    <button class="row sq" data-a="vinyl_car_to_car"><span class="ico" style="background:linear-gradient(145deg,#a855f7,#581c87)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="12" height="10" rx="2"></rect><path d="M15 7h4a2 2 0 0 1 2 2v8"></path></svg></span>Copy vinyl — car to car<span class="row-tag">🎨 →</span></button>
+    <button class="row sq" data-a="car_one"><span class="ico" style="background:linear-gradient(145deg,#3b82f6,#1d4ed8)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="3.5" width="12.5" height="12.5" rx="2.5"></rect><path d="M4 13.5 5.5 9.5h8l1.5 4"></path><path d="M3 13.5h13v3.5H3z"></path></svg></span>Clone single car<span class="row-tag">🔁 +1</span></button>
+    <button class="row sq" data-a="car_all"><span class="ico" style="background:linear-gradient(145deg,#2563eb,#1e3a8a)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="7.5" y="3.5" width="13" height="10" rx="2"></rect><rect x="5.5" y="6.5" width="13" height="10" rx="2"></rect></svg></span>Clone cars (all)<span class="row-tag">🔁 ALL</span></button>
+    <button class="row sq" data-a="plate_copy"><span class="ico" style="background:linear-gradient(145deg,#0d9488,#134e4a)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6.5" width="18" height="11" rx="2.5"></rect><path d="M7 10.5h10M7 14h6"></path></svg></span>Copy plates (from account)<span class="row-tag">📋 TAG</span></button>
+
+    
+</div></section>
+<section class="feat-section" id="sec-bodykit" data-sec="bodykit">
+<div class="cat-label"><span></span>Bodykit</div>
+<div class="feat-grid">
+
+    <button class="row sq" data-a="bodykit_one"><span class="ico" style="background:linear-gradient(145deg,#f43f5e,#881337)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16l1.5-6A2 2 0 0 1 7.4 8.5h9.2a2 2 0 0 1 1.9 1.5L20 16"></path><path d="M3 16h18v3H3zM7 19v2M17 19v2"></path></svg></span>Copy bodykit — one car<span class="row-tag">🚗 +1</span></button>
+    <button class="row sq" data-a="bodykit_all"><span class="ico" style="background:linear-gradient(145deg,#fb7185,#9f1239)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="9" rx="2"></rect><path d="M7 7l2-3h6l2 3M7 20v-4M17 20v-4"></path></svg></span>Copy bodykit — all matching cars<span class="row-tag">🚗 ALL</span></button>
+
+    
+</div></section>
+<section class="feat-section" id="sec-plates" data-sec="plates">
+<div class="cat-label"><span></span>Plates</div>
+<div class="feat-grid">
+
+    <button class="row sq" data-a="plate_inject"><span class="ico" style="background:linear-gradient(145deg,#00ff9d,#115e59)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="7" width="15" height="10" rx="2"></rect><path d="M6 12h8"></path><path d="M19.5 9.5v5M17 12h5"></path></svg></span>Inject plates<span class="row-tag">💉 SET</span></button>
+
+    <button class="row sq" data-a="plate_create_photo"><span class="ico" style="background:linear-gradient(145deg,#f59e0b,#92400e)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"></rect><circle cx="9" cy="10" r="1.6"></circle><path d="m5 19 5-5 3 3 3-3 3 3"></path></svg></span>Create plate (photo)<span class="row-tag">🖼️ NEW</span></button>
+
+    
+</div></section>
+<section class="feat-section" id="sec-extras" data-sec="extras">
+<div class="cat-label"><span></span>Extras</div>
+<div class="feat-grid">
+
+    <button class="row sq" data-a="anti_flying"><span class="ico" style="background:linear-gradient(145deg,#10b981,#064e3b)">🛡️</span>Anti Flying<span class="row-tag">🛡️ FIX</span></button>
+    <button class="row sq" data-a="anti_flying_bulk"><span class="ico" style="background:linear-gradient(145deg,#34d399,#065f46)">🛡️</span>Anti Flying Bulk<span class="row-tag">🛡️ BULK</span></button>
+    <button class="row sq" data-a="remove_head"><span class="ico" style="background:linear-gradient(145deg,#a855f7,#581c87)">👤</span>Remove Head<span class="row-tag">👤 FX</span></button>
+
+    
+</div></section>
+<section class="feat-section" id="sec-maps" data-sec="maps">
+<div class="cat-label"><span></span>Maps</div>
+<div class="feat-grid">
+
+    <button class="row sq" data-a="map_inject"><span class="ico" style="background:linear-gradient(145deg,#a855f7,#581c87)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m9 4-5 2v14l5-2 6 2 5-2V4l-5 2-6-2Z"></path><path d="M9 4v14M15 6v14"></path></svg></span>Inject maps<span class="row-tag">🗺️ SET</span></button>
+
+    <button class="row sq" data-a="map_copy"><span class="ico" style="background:linear-gradient(145deg,#7c3aed,#312e81)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg></span>Copy map (from account)<span class="row-tag">🗺️ COPY</span></button>
+
+    
+</div></section>
+<section class="feat-section" id="sec-friends" data-sec="friends">
+<div class="cat-label"><span></span>Friends</div>
+<div class="feat-grid">
+
+    <button class="row sq" data-a="friends_clone"><span class="ico" style="background:linear-gradient(145deg,#22c55e,#14532d)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"></circle><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5M16 5.5a3.5 3.5 0 0 1 0 6.5M18.5 14.7c1.7.8 2.5 2.5 2.5 5.3"></path></svg></span>Clone friends<span class="row-tag">👥 ALL</span></button>
+    <button class="row sq" data-a="friends_clone_one"><span class="ico" style="background:linear-gradient(145deg,#4ade80,#166534)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 20c0-3.3 3.1-5.5 7-5.5s7 2.2 7 5.5"></path></svg></span>Clone friend — one<span class="row-tag">👤 +1</span></button>
+
+    
+</div></section>
+<section class="feat-section" id="sec-chrome" data-sec="chrome">
+<div class="cat-label"><span></span>Chrome</div>
+<div class="feat-grid">
+
+    <button class="row sq" data-a="chrome_one"><span class="ico" style="background:linear-gradient(145deg,#00c6ff,#0072ff)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4Z"></path><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9Z"></path></svg></span>Chrome car — one car<span class="row-tag">✨ +1</span></button>
+    <button class="row sq" data-a="chrome_all"><span class="ico" style="background:linear-gradient(145deg,#ff00cc,#7b2ff7)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="9" rx="2"></rect><path d="M7 7l2-3h6l2 3M7 20v-4M17 20v-4"></path></svg></span>Chrome cars — all cars<span class="row-tag">✨ ALL</span></button>
+    <button class="row sq" data-a="chrome_design_one"><span class="ico" style="background:linear-gradient(145deg,#ff512f,#dd2476)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.1 4.4L19 8.1l-3.5 3.4.8 4.8L12 14l-4.3 2.3.8-4.8L5 8.1l4.9-.7Z"></path></svg></span>Chrome design — one car<span class="row-tag">🎨 +1</span></button>
+    <button class="row sq" data-a="chrome_design_all"><span class="ico" style="background:linear-gradient(145deg,#f7971e,#ffd200)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"></circle><circle cx="12" cy="12" r="4.5"></circle></svg></span>Chrome design — all cars<span class="row-tag">🎨 ALL</span></button>
+
+    
+</div></section>
+<section class="feat-section" id="sec-clone" data-sec="clone">
+<div class="cat-label"><span></span>Clone</div>
+<div class="feat-grid">
+
+    <button class="row sq" data-a="clone_prefix"><span class="ico" style="background:linear-gradient(145deg,#f59e0b,#92400e)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V5h16v2M12 5v14M9 19h6"></path></svg></span>Cloning prefix<span class="row-tag">🏷️ PREFIX</span></button>
+    <button class="row sq" data-a="clone_one"><span class="ico" style="background:linear-gradient(145deg,#00e5ff,#1e3a8a)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3.2"></circle><path d="M3.5 19.5a5.5 5.5 0 0 1 11 0"></path><circle cx="17.5" cy="9.5" r="2.4"></circle></svg></span>Clone account<span class="row-tag">🧬 ACC</span></button>
+    <button class="row sq" data-a="clone_all"><span class="ico" style="background:linear-gradient(145deg,#e879f9,#701a75)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Z"></path><path d="m3 13 9 5 9-5"></path></svg></span>Clone All (everything)<span class="row-tag">👑 ALL</span></button>
+    <button class="row sq" data-a="clone_bulk"><span class="ico" style="background:linear-gradient(145deg,#00ff9d,#047857)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="5" rx="1.5"></rect><rect x="4" y="10.5" width="16" height="5" rx="1.5"></rect><rect x="4" y="17" width="16" height="4" rx="1.2"></rect></svg></span>Bulk clone (max 0)<span class="row-tag">🚀 0X</span></button>
+    <button class="row sq" data-a="clone_ultimate"><span class="ico" style="background:linear-gradient(145deg,#f59e0b,#7c2d12)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18 5.2 7.5l4.8 4.5L12 5.5l2 6.5 4.8-4.5L21 18H3Z"></path><path d="M4 20.5h16"></path></svg></span>Ultimate bulk clone<span class="row-tag">👑 ULT</span></button>
+    <button class="row sq" data-a="design_generate"><span class="ico" style="background:linear-gradient(145deg,#2dd4bf,#065f46)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.1 4.4L19 8.1l-3.5 3.4.8 4.8L12 14l-4.3 2.3.8-4.8L5 8.1l4.9-.7L12 3Z"></path></svg></span>Generate Account with Design<span class="row-tag">🎨 NEW</span></button>
+    <button class="row sq" data-a="bulk_change_pass"><span class="ico" style="background:linear-gradient(145deg,#f43f5e,#881337)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2.5"></rect><path d="M8 11V7.5a4 4 0 0 1 8 0V11"></path></svg></span>Bulk change password<span class="row-tag">🔐 BULK</span></button>
+    <button class="row sq" data-a="bulk_change_email"><span class="ico" style="background:linear-gradient(145deg,#0ea5e9,#1e3a8a)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"></rect><path d="m3 6.5 9 6.5 9-6.5"></path></svg></span>Bulk change email<span class="row-tag">📧 BULK</span></button>
+  </div>
+</div></section>
+  
+        </div>
+      
+  </div>
+</div>
+
+<nav class="mob-rail" id="mobNav">
+  <button type="button" class="active" data-nav="all">ALL</button>
+  <button type="button" data-nav="account">ACCT</button>
+  <button type="button" data-nav="economy">ECO</button>
+  <button type="button" data-nav="unlocks">UNL</button>
+  <button type="button" data-nav="vehicles">VEH</button>
+  <button type="button" data-nav="clone">CLONE</button>
+  <button type="button" data-nav="maps">MAPS</button>
+  <button type="button" data-nav="plates">PLATE</button>
+</nav>
+
+
+<div class="modal-bg" id="modal">
+  <div class="modal">
+    <h3 id="mTitle">Input</h3>
+    <p id="mHint" style="font-family:var(--mono);color:var(--muted);font-size:.78rem;line-height:1.4"></p>
+    <input id="mIn1" placeholder="">
+    <input id="mIn2" placeholder="" style="display:none">
+    <input id="mIn3" placeholder="" style="display:none">
+    <select id="mBumper" style="display:none"></select>
+    <div class="progress" id="mProg" style="display:none"><i id="mBar"></i></div>
+    <p id="mStatus" style="font-family:var(--mono);font-size:.75rem;color:var(--muted)"></p>
+    <button class="btn" id="mOk">EXECUTE</button>
+    <button class="btn sec" id="mCancel">CANCEL</button>
+  </div>
+</div>
+
+
+
+<div class="modal-bg" id="rainbowModal">
+  <div class="modal rb-modal">
+    <h3 id="rbTitle">🌈 Rainbow</h3>
+    <div class="rb-head"><b>✨ Quick presets</b></div>
+    <div class="rb-presets" id="rbPresets"></div>
+    <div class="rb-row">
+      <input id="rbText" placeholder="Type your name or ID" maxlength="20">
+      <button type="button" class="rb-green" id="rbUsePreset">Use preset</button>
+    </div>
+    <p style="font-family:var(--mono);color:var(--muted);font-size:.75rem;line-height:1.4">Choose a style, enter your text, then tap "Use preset". You can still edit every segment afterward.</p>
+    <div class="rb-head"><b>🎨 Color palette</b><span id="rbCount" style="color:var(--muted);font-size:.78rem">0 / 20</span></div>
+    <div class="rb-palette" id="rbPalette"></div>
+    <div class="rb-row">
+      <input id="rbSegText" placeholder="Type a text segment" maxlength="20">
+      <button type="button" class="rb-green" id="rbAdd">+ Add</button>
+    </div>
+    <b>Your segments</b>
+    <div class="rb-preview" id="rbPreview"></div>
+    <div class="rb-segs" id="rbSegs"></div>
+    <p style="color:var(--muted);font-size:.72rem">Tap a segment to remove it.</p>
+    <div class="rb-row">
+      <button type="button" class="rb-green" id="rbApply" style="flex:1">Apply to game</button>
+      <button type="button" class="btn sec" id="rbCancel" style="flex:1">CANCEL</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="platePhotoModal">
+  <div class="modal" style="max-height:88dvh;overflow:auto">
+    <h3>🖼️ Create Plate</h3>
+    <p style="color:var(--muted);font-size:.82rem">Your image or logo, pixelated into 6 custom plates.</p>
+    <div class="maps-warn">⚠️ <b>LOG OUT</b> of the target account in the game first. Apply the changes, then log back in. If you stay logged in, changes may not save.</div>
+    <b>Image</b>
+    <input type="file" id="platePhotoFile" accept="image/*" style="width:100%;margin:8px 0">
+    <div style="background:#fff;border-radius:16px;padding:14px;text-align:center">
+      <canvas id="platePreview" width="420" height="210" style="width:100%;image-rendering:pixelated"></canvas>
+      <div id="platePreviewTxt" style="color:#8aa0b8;font-weight:800;letter-spacing:.1em">YOUR PLATE</div>
+    </div>
+    <p style="color:var(--muted);font-size:.78rem;text-align:center">Pick an image to preview the plate (14 x 7 pixels per plate, 6 plates)</p>
+    <p style="color:#fbbf24;font-size:.8rem">⚠️ This replaces plates 1-6 on your account. Test on a spare account first, then check your plates in game.</p>
+    <button class="btn" id="plateGenerate">🖼️ GENERATE PLATES</button>
+    <button class="btn sec" id="platePhotoClose">Back</button>
+  </div>
+</div>
+
+<div class="modal-bg" id="detailsModal">
+  <div class="modal" style="max-height:88dvh;overflow:auto">
+    <h3>Account Details</h3>
+    <p style="color:var(--muted);font-size:.82rem">Complete view of your account data and services status.</p>
+    <div id="detailsBody">Loading…</div>
+    <button class="btn sec" id="detailsRefresh">↻ REFRESH ACCOUNT DATA</button>
+    <button class="btn sec" id="detailsClose">CLOSE</button>
+  </div>
+</div>
+
+<div class="modal-bg" id="headModal">
+  <div class="modal">
+    <h3>👤 Remove Head</h3>
+    <p style="color:var(--muted);font-size:.82rem">No head, no hair. Restore anytime.</p>
+    <div class="maps-warn">⚠️ <b>LOG OUT</b> of the target account in the game first.</div>
+    <b>Character</b>
+    <div style="display:flex;gap:8px;margin:10px 0">
+      <button class="btn sec head-gender" data-g="male" style="flex:1">♂️ Male</button>
+      <button class="btn sec head-gender" data-g="female" style="flex:1">♀️ Female</button>
+      <button class="btn sec head-gender" data-g="both" style="flex:1">👥 Both</button>
+    </div>
+    <button class="btn" id="headRemove">👤 REMOVE HEAD</button>
+    <button class="btn sec" id="headRestore">↩️ Restore Head</button>
+    <button class="btn sec" id="headClose">Back</button>
+  </div>
+</div>
+
+<div class="modal-bg" id="langModal">
+  <div class="modal" style="max-width:300px">
+    <h3>🌐 Language</h3>
+    <button type="button" class="btn sec" data-lang="en" style="width:100%;margin:6px 0">🇬🇧 English</button>
+    <button type="button" class="btn sec" data-lang="es" style="width:100%;margin:6px 0">🇪🇸 Español</button>
+    <button type="button" class="btn sec" data-lang="pt" style="width:100%;margin:6px 0">🇧🇷 Português</button>
+    <button type="button" class="btn sec" id="langClose" style="width:100%;margin-top:8px">CLOSE</button>
+  </div>
+</div>
+
+<div class="modal-bg" id="plans">
+  <div class="modal">
+    <h3>⭐ SUBSCRIPTION PLANS</h3>
+    <p style="font-family:var(--mono);color:var(--muted);font-size:.78rem;margin-bottom:10px;line-height:1.4">Tap a plan to request it. The admin activates it after payment.</p>
+    <div id="planList"></div>
+    <button class="btn sec" id="planClose">CLOSE</button>
+  </div>
+</div>
+
+
+<div class="modal-bg" id="mapsModal">
+  <div class="modal maps-modal">
+    <div id="mapsListView">
+      <div class="maps-head"><h3>Inject Maps (Presets)</h3><span class="maps-count" id="mapsCount">3 MAPS</span></div>
+      <p class="maps-sub">Choose a map preset to inject into your account.</p>
+      <div class="maps-warn">⚠️ <b>LOG OUT</b> of the target account in the game first. Apply the changes, then log back in. If you stay logged in, changes may not save.</div>
+      <div id="mapsList"></div>
+      <button class="btn sec" id="mapsClose">CLOSE</button>
+    </div>
+    <div id="mapsDetailView" style="display:none">
+      <div class="maps-head"><h3>Inject Maps (Presets)</h3><span class="maps-count" id="mapsCount2">3 MAPS</span></div>
+      <p class="maps-sub">Choose a map preset to inject into your account.</p>
+      <div class="maps-warn">⚠️ <b>LOG OUT</b> of the target account in the game first. Apply the changes, then log back in. If you stay logged in, changes may not save.</div>
+      <div id="mapPhoto"></div>
+      <div class="map-name" id="mapName"></div>
+      <div class="map-desc" id="mapDesc"></div>
+      <button class="btn" id="mapGenerate">🏠 Generate</button>
+      <button class="btn sec" id="mapBack">⬅️ BACK TO MAPS</button>
+      <button class="btn sec" id="mapsClose2">CLOSE</button>
+    </div>
+  </div>
+</div>
+
+
+<div class="modal-bg" id="designsModal">
+  <div class="modal design-modal">
+    <div class="design-head"><h3>Generate Account with Design</h3><span class="design-count" id="designCount">0 / 0 SOURCES</span></div>
+    <p class="design-sub">Choose a source to generate your new account.</p>
+    <input id="designSearch" placeholder="Search design sources…" autocomplete="off">
+    <div class="design-chips" id="designChips"></div>
+    <div id="designList"></div>
+    <div class="design-pager">
+      <span id="designRange">0 of 0</span>
+      <button id="designPrev">‹ Previous</button>
+      <span id="designPage">1 / 1</span>
+      <button id="designNext" class="next">Next ›</button>
+    </div>
+    <button class="btn sec" id="designsClose" style="margin-top:14px">CLOSE</button>
+  </div>
+</div>
+
+<div class="modal-bg" id="prefixModal">
+  <div class="modal prefix-modal">
+    <h3>Cloning prefix</h3>
+    <p class="prefix-text">Your generated accounts will use this name.</p>
+    <p class="prefix-text">Example: prefix "David" creates emails like DavidX7k2Pq@gmail.com, with the password you choose.</p>
+    <p class="prefix-text" id="prefixCurrent">Current prefix: CPMMONEY<br>Unlimited changes.<br>Leave a field blank to keep it.</p>
+    <input id="prefixIn" placeholder="New prefix" maxlength="6" autocomplete="off">
+    <div class="prefix-count"><span id="prefixCount">0/6 caracteres</span></div>
+    <input id="prefixPass" type="password" placeholder="New password (min 6)" autocomplete="new-password">
+    <button class="btn sec" id="prefixReset">↩️ RESET TO DEFAULT (CPMMONEY)</button>
+    <div class="prefix-actions">
+      <button class="btn" id="prefixOk">OK</button>
+      <button class="btn sec" id="prefixCancel">CANCEL</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const tg = window.Telegram && window.Telegram.WebApp;
+if (tg) { try { tg.ready(); tg.expand(); tg.setHeaderColor('#020202'); tg.setBackgroundColor('#020202'); } catch(e){} }
+let TG={}, SUB={active:false}, initData='', CPM_OK=false;
+const ADMIN_DM = 'https://t.me/D3MONAG';
+const ADMIN_TAG = '@D3MONAG';
+
+let _progHidden=false;
+function showCloneProgress(){
+  _progHidden=false;
+  const m=document.getElementById('cloneProg');
+  const mini=document.getElementById('cloneMini');
+  if(m) m.classList.add('show');
+  if(mini) mini.classList.remove('show');
+  setCloneProgress(0,'Starting…\nETA finish: —');
+}
+function hideCloneProgress(delay){
+  setTimeout(()=>{
+    const m=document.getElementById('cloneProg');
+    const mini=document.getElementById('cloneMini');
+    if(m) m.classList.remove('show');
+    if(mini) mini.classList.remove('show');
+    _progHidden=false;
+  }, delay||800);
+}
+function setCloneProgress(pct,msg,done,total){
+  let pnum=parseInt(pct,10);
+  if(isNaN(pnum)) pnum=0;
+  if((!pnum || pnum<1) && done!=null && total){
+    pnum=Math.round(100*Number(done)/Math.max(1,Number(total)));
+  }
+  pnum=Math.max(0,Math.min(100,pnum));
+  const p=document.getElementById('clonePct');
+  const b=document.getElementById('cloneBar');
+  const m=document.getElementById('cloneMsg');
+  if(p) p.textContent=pnum+'%';
+  if(b){ b.style.width=pnum+'%'; b.style.display='block'; }
+  let text=msg!=null?String(msg):'';
+  if(done!=null && total!=null){
+    text = (text?text+'\n':'') + ('Accounts: '+done+'/'+total);
+  }
+  if(m){
+    m.style.whiteSpace='pre-line';
+    if(text) m.textContent=text;
+  }
+  const mp=document.getElementById('miniPct');
+  const mb=document.getElementById('miniBar');
+  const me=document.getElementById('miniEta');
+  if(mp) mp.textContent=pnum+'%';
+  if(mb){ mb.style.width=pnum+'%'; mb.style.display='block'; }
+  if(me){
+    const etaLine=String(text||'').split('\n').find(l=>/ETA finish|Finish around/i.test(l));
+    me.textContent=etaLine||('Progress '+pnum+'%');
+  }
+}
+async function pollJob(jobId){
+  if(!jobId) return null;
+  showCloneProgress();
+  setCloneProgress(1,'Starting job…');
+  let last=null;
+  for(let i=0;i<1200;i++){
+    try{
+      const r=await fetch('/api/job/'+encodeURIComponent(jobId)+'?_='+Date.now(), {cache:'no-store'});
+      const j=await safeJson(r);
+      last=j;
+      if(j && j.ok){
+        let pct=Number(j.percent)||0;
+        if((!pct || pct<1) && j.done!=null && j.total){
+          pct=Math.round(100*Number(j.done)/Math.max(1,Number(j.total)));
+        }
+        setCloneProgress(pct, j.message||'Working…', j.done, j.total);
+        if(j.status==='done'||j.status==='error'){
+          setCloneProgress(100, j.message|| (j.status==='done'?'Done':'Error'), j.done, j.total);
+          hideCloneProgress(j.status==='done'?1500:2500);
+          toast(j.message||j.status);
+          return j;
+        }
+      } else if(j && j.error==='job_not_found' && i>5){
+        setCloneProgress(0, 'Job not found — check Telegram for result');
+      }
+    }catch(e){}
+    await new Promise(res=>setTimeout(res,450));
+  }
+  setCloneProgress(100,'Timeout — check Telegram for result');
+  hideCloneProgress(2000);
+  return last;
+}
+document.addEventListener('click',function(ev){
+  if(ev.target && ev.target.id==='btnHideProg'){
+    _progHidden=true;
+    const m=document.getElementById('cloneProg');
+    const mini=document.getElementById('cloneMini');
+    if(m) m.classList.remove('show');
+    if(mini) mini.classList.add('show');
+    toast('Progress hidden — you can use other features');
+  }
+  if(ev.target && ev.target.id==='btnShowProg'){
+    _progHidden=false;
+    const m=document.getElementById('cloneProg');
+    const mini=document.getElementById('cloneMini');
+    if(mini) mini.classList.remove('show');
+    if(m) m.classList.add('show');
+  }
+});
+
+function toast(m){ const e=document.getElementById('toast'); e.textContent=m; e.style.display='block'; setTimeout(()=>e.style.display='none',2400); }
+function tgPayload(){
+  initData = (tg && tg.initData) || '';
+  const b = { initData };
+  if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
+    const u = tg.initDataUnsafe.user;
+    b.tg_id=u.id; b.username=u.username; b.first_name=u.first_name; b.last_name=u.last_name; b.photo_url=u.photo_url;
+  }
+  return b;
+}
+
+async function safeJson(res){
+  try { return await res.json(); }
+  catch(e){ return {ok:false, error:'Failed', message:'\u274c Failed'}; }
+}
+
+async function api(path, body){
+  const res = await fetch(path, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ ...tgPayload(), ...body }) });
+  return safeJson(res);
+}
+
+
+const RB_PRESETS=[
+ ['Fire',['FF3030','FF9A24','FFE600']],['Ocean',['28C8FF','5C62FF','7C3AED']],['Neon',['2EE6A8','28C8FF','D44DFF']],
+ ['Sunset',['FF5CA8','FF9A24','5C62FF']],['Gold',['FFE600','FFB300','FFFFFF']],['Candy',['FF5CA8','2EE6A8','28C8FF']],
+ ['Toxic',['A6FF00','FFE600','2EE6A8']],['Royal',['7C3AED','5C62FF','FF5CA8']],['Ice',['FFFFFF','28C8FF','111827']],
+ ['Monochrome',['FFFFFF','9CA3AF','374151']],['Ecuador',['FFE600','0057FF','FF3030']],['Two-Tone',['FF3030','28C8FF']]
+];
+const RB_COLORS=[['Red','FF3030'],['Orange','FF9A24'],['Yellow','FFE600'],['Lime','A6FF00'],['Green','42E85A'],
+ ['Mint','2EE6A8'],['Cyan','28C8FF'],['Blue','0057FF'],['Indigo','5C62FF'],['Purple','7C3AED'],
+ ['Pink','FF5CA8'],['Fuchsia','D44DFF'],['White','FFFFFF'],['Gray','9CA3AF'],['Gold','FFB300'],['Black','111827']];
+let RB={action:'',preset:0,color:'FF3030',segs:[]};
+function rbVisible(){return RB.segs.map(s=>s.text).join('').length;}
+function rbRender(){
+  document.getElementById('rbCount').textContent=rbVisible()+' / 20';
+  const prev=document.getElementById('rbPreview'); prev.innerHTML='';
+  RB.segs.forEach(s=>{const sp=document.createElement('span');sp.textContent=s.text;sp.style.color='#'+s.color;prev.appendChild(sp);});
+  const box=document.getElementById('rbSegs'); box.innerHTML='';
+  RB.segs.forEach((s,i)=>{const b=document.createElement('button');b.type='button';b.className='rb-seg';b.textContent=s.text;b.style.color='#'+s.color;
+    b.onclick=()=>{RB.segs.splice(i,1);rbRender();};box.appendChild(b);});
+  document.querySelectorAll('.rb-preset').forEach((el,i)=>el.classList.toggle('sel',i===RB.preset));
+  document.querySelectorAll('.rb-color').forEach(el=>el.classList.toggle('sel',el.dataset.c===RB.color));
+}
+function openRainbow(action,title){
+  RB={action:action,preset:0,color:'FF3030',segs:[]};
+  document.getElementById('rbTitle').textContent=title;
+  document.getElementById('rbText').value='';
+  document.getElementById('rbSegText').value='';
+  const pr=document.getElementById('rbPresets'); pr.innerHTML='';
+  RB_PRESETS.forEach((p,i)=>{const b=document.createElement('button');b.type='button';b.className='rb-preset';
+    b.innerHTML='<span class="rb-dots">'+p[1].map(c=>'<i style="background:#'+c+'"></i>').join('')+'</span>'+p[0];
+    b.onclick=()=>{RB.preset=i;rbRender();};pr.appendChild(b);});
+  const pal=document.getElementById('rbPalette'); pal.innerHTML='';
+  RB_COLORS.forEach(c=>{const b=document.createElement('button');b.type='button';b.className='rb-color';b.dataset.c=c[1];
+    b.innerHTML='<i style="background:#'+c[1]+'"></i>'+c[0];
+    b.onclick=()=>{RB.color=c[1];rbRender();};pal.appendChild(b);});
+  rbRender();
+  document.getElementById('rainbowModal').classList.add('show');
+}
+document.getElementById('rbUsePreset').onclick=()=>{
+  const t=document.getElementById('rbText').value.trim();
+  if(!t){toast('Type your name or ID first');return;}
+  const cols=RB_PRESETS[RB.preset][1];
+  RB.segs=[...t].slice(0,20).map((ch,i)=>({text:ch,color:cols[i%cols.length]}));
+  rbRender();
+};
+document.getElementById('rbAdd').onclick=()=>{
+  const t=document.getElementById('rbSegText').value;
+  if(!t){toast('Type a text segment');return;}
+  if(rbVisible()+t.length>20){toast('Max 20 characters');return;}
+  RB.segs.push({text:t,color:RB.color});
+  document.getElementById('rbSegText').value='';
+  rbRender();
+};
+document.getElementById('rbCancel').onclick=()=>document.getElementById('rainbowModal').classList.remove('show');
+document.getElementById('rbApply').onclick=async()=>{
+  if(!RB.segs.length){toast('Add a segment or use a preset first');return;}
+  const tagged=RB.segs.map(s=>'['+s.color+']'+s.text).join('');
+  document.getElementById('rainbowModal').classList.remove('show');
+  const r=await api('/api/action',{action:RB.action,value:tagged});
+  toast(r.message||r.error||'Done');
+  if(r.ok) load();
+};
+
+function promptModal(title, hint, fields, onOk){
+  const m=document.getElementById('modal');
+  document.getElementById('mTitle').textContent=title;
+  document.getElementById('mHint').textContent=hint||'';
+  const inputs=[document.getElementById('mIn1'),document.getElementById('mIn2'),document.getElementById('mIn3')];
+  const bumper=document.getElementById('mBumper');
+  inputs.forEach((input,index)=>{ input.style.display=fields[index]?'block':'none'; input.value=''; input.placeholder=fields[index]||''; });
+  bumper.style.display='none';
+  document.getElementById('mProg').style.display='none';
+  document.getElementById('mStatus').textContent='';
+  m.classList.add('show');
+  document.getElementById('mOk').onclick=()=>{ onOk(...inputs.slice(0,fields.length).map(input=>input.value.trim())); };
+  document.getElementById('mCancel').onclick=()=>m.classList.remove('show');
+}
+function bumperAction(scope, part){
+  const side=part==='front'?'front':part==='rear'?'rear':'both';
+  return 'bump_'+side+(scope==='all'?'_all':'');
+}
+function promptBumperModal(title, hint, needsCar, onOk){
+  const m=document.getElementById('modal');
+  document.getElementById('mTitle').textContent=title;
+  document.getElementById('mHint').textContent=hint||'';
+  const in1=document.getElementById('mIn1');
+  const in2=document.getElementById('mIn2');
+  const in3=document.getElementById('mIn3');
+  in2.style.display='none'; in2.value='';
+  in3.style.display='none'; in3.value='';
+  if(needsCar){
+    in1.style.display='block';
+    in1.style.visibility='visible';
+    in1.value='';
+    in1.placeholder='Car ID (example: 5)';
+    in1.setAttribute('inputmode','numeric');
+  } else {
+    in1.style.display='none';
+    in1.value='';
+  }
+  const select=document.getElementById('mBumper');
+  select.innerHTML='<option value="front">Front bumper</option><option value="rear">Rear bumper</option><option value="both">Front + rear bumpers</option>';
+  select.style.display='block';
+  select.value='front';
+  document.getElementById('mProg').style.display='none';
+  document.getElementById('mStatus').textContent=needsCar?'Type the Car ID first, then choose bumper side.':'';
+  m.classList.add('show');
+  if(needsCar){ setTimeout(()=>in1.focus(), 100); }
+  document.getElementById('mOk').onclick=()=>{
+    const cid=in1.value.trim();
+    if(needsCar){
+      if(!cid){ toast('Enter Car ID'); in1.focus(); return; }
+      if(!/^\d+$/.test(cid)){ toast('Car ID must be numbers only'); in1.focus(); return; }
+    }
+    onOk(cid, select.value);
+  };
+  document.getElementById('mCancel').onclick=()=>m.classList.remove('show');
+}
+function renderCpmTaggedText(element, value){
+  const text=String(value||'—');
+  element.replaceChildren();
+  let color='';
+  for(const part of text.split(/(\[[0-9a-fA-F]{6}\])/g)){
+    const tag=part.match(/^\[([0-9a-fA-F]{6})\]$/);
+    if(tag){color='#'+tag[1];continue;}
+    if(!part) continue;
+    if(color){
+      const span=document.createElement('span');
+      span.style.color=color;
+      span.textContent=part;
+      element.appendChild(span);
+    }else element.appendChild(document.createTextNode(part));
+  }
+}
+
+const SUB_PLANS = [
+  {key:'starter', label:'STARTER', money_label:'24 hours'},
+  {key:'premedium', label:'PREMEDIUM', money_label:'1 day'},
+  {key:'medium', label:'MEDIUM', money_label:'7 days'},
+  {key:'premium', label:'PREMIUM', money_label:'30 days'},
+  {key:'lifetime', label:'LIFETIME', money_label:'No expiration'}
+];
+const PLAN_ICONS = {starter:'🥉', premedium:'🥈', medium:'🏅', premium:'🥇', lifetime:'👑'};
+function renderStarsPlans(plansList) {
+  const box = document.getElementById('planList');
+  if (!box) return;
+  box.innerHTML = '';
+  const list = (plansList && plansList.length) ? plansList : SUB_PLANS;
+  list.forEach(p => {
+    const row = document.createElement('div');
+    row.className = 'plan-row';
+    const label = p.label || p.key || 'Plan';
+    const dur = p.money_label || (p.days ? p.days + ' días' : '');
+    const title = document.createElement('div');
+    title.className = 'title';
+    title.textContent = (PLAN_ICONS[p.key] || '⭐') + ' ' + label;
+    const sub = document.createElement('div');
+    sub.className = 'sub';
+    sub.textContent = dur + (p.bulk_limit ? ' · Bulk max ' + p.bulk_limit + (p.bulk_cooldown_min ? ' · ' + p.bulk_cooldown_min + ' min cooldown' : ' · no cooldown') : '');
+    const prices = document.createElement('div');
+    prices.className = 'prices';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'buy';
+    btn.textContent = '💎 ⭐ Contact to buy';
+    btn.onclick = () => {
+      const lang = localStorage.getItem('zyn_lang') || 'en';
+      const durT = (typeof I18N !== 'undefined' && I18N[lang] && I18N[lang][dur]) || dur;
+      const msgs = {
+        en: 'Hi! I want to buy the ' + label + ' plan (' + durT + ').',
+        es: '¡Hola! Quiero comprar el plan ' + label + ' (' + durT + ').',
+        pt: 'Olá! Quero comprar o plano ' + label + ' (' + durT + ').'
+      };
+      const url = 'https://t.me/D3MONAG?text=' + encodeURIComponent(msgs[lang] || msgs.en);
+      if (window.Telegram && Telegram.WebApp && Telegram.WebApp.openTelegramLink) {
+        Telegram.WebApp.openTelegramLink(url);
+      } else {
+        window.open(url, '_blank');
+      }
+    };
+    prices.appendChild(btn);
+    row.appendChild(title);
+    row.appendChild(sub);
+    row.appendChild(prices);
+    box.appendChild(row);
+  });
+}
+
+function renderAvatar(avEl, userObj){
+  const fallbackChar = ((userObj && userObj.first_name) || 'U').charAt(0).toUpperCase();
+  const url = userObj && userObj.photo_url ? String(userObj.photo_url).trim() : '';
+  if (url && /^(https?:\/\/|\/)/i.test(url)) {
+    avEl.innerHTML = '';
+    const img = document.createElement('img');
+    img.src = url;
+    img.alt = fallbackChar;
+    img.referrerPolicy = 'no-referrer';
+    img.onerror = function(){
+      avEl.textContent = fallbackChar;
+    };
+    avEl.appendChild(img);
+  } else {
+    avEl.textContent = fallbackChar;
+  }
+}
+
+async function load(){
+  const me = await api('/api/me', {});
+  if(!me.ok){ toast('Open from Telegram bot'); return; }
+  TG = me.user; SUB = me.subscription||{};
+  document.getElementById('tgName').textContent=[TG.first_name,TG.last_name].filter(Boolean).join(' ')||'User';
+  document.getElementById('tgUser').textContent=TG.username?('@'+TG.username):'—';
+  document.getElementById('tgId').textContent=TG.id;
+  const sl=document.getElementById('subLine');
+  if(SUB.active){ sl.textContent='Subscription · '+(SUB.plan_label||SUB.plan)+' · '+(SUB.remaining||''); sl.className='subline ok'; }
+  else { sl.textContent='No active subscription'; sl.className='subline no'; }
+  renderAvatar(document.getElementById('av'), TG);
+
+  if(me.is_admin){ SUB.active=true; SUB.plan_label='Admin'; SUB.remaining='Unlimited'; }
+  if(!SUB.active && me.free_access){
+    SUB.active=true; SUB.plan_label='Free access';
+    const lim=me.limits||{};
+    if(sl){ sl.textContent='🆓 FREE ACCESS · Bulk max '+(lim.bulk_limit||5)+' · '+(lim.cooldown_min||0)+' min cooldown'; sl.className='subline ok'; }
+  } else if(SUB.active && me.limits && !me.is_admin){
+    const lim=me.limits;
+    if(sl){ sl.textContent='Subscription · '+(SUB.plan_label||SUB.plan)+' · '+(SUB.remaining||'')+' · Bulk max '+lim.bulk_limit+' · '+lim.cooldown_min+' min cooldown'; }
+  }
+  if(SUB.active){
+    document.getElementById('lock').style.display='none';
+    document.getElementById('menu').classList.remove('locked');
+    document.getElementById('quick3d').classList.remove('locked');
+  } else {
+    document.getElementById('lock').style.display='block';
+    document.getElementById('menu').classList.add('locked');
+    document.getElementById('quick3d').classList.add('locked');
+  }
+  if(me.is_admin){
+    if(sl){ sl.textContent='Admin · full access · no subscription needed'; sl.className='subline ok'; }
+  }
+
+  const sess = await fetch('/api/cpm_session?tg_id='+encodeURIComponent(TG.id)).then(r=>safeJson(r));
+  if(!sess.ok){ location.href='./login.html'; return; }
+  CPM_OK=true;
+  document.getElementById('cpmEmail').textContent=sess.email||'—';
+  if(sess.profile){
+    renderCpmTaggedText(document.getElementById('cpmName'),sess.profile.name||'—');
+    renderCpmTaggedText(document.getElementById('cpmId'),sess.profile.player_id||sess.profile.localID||'—');
+    document.getElementById('cpmMoney').textContent=sess.profile.money!=null?Number(sess.profile.money).toLocaleString():'—';
+    document.getElementById('cpmCoin').textContent=sess.profile.coin!=null?Number(sess.profile.coin).toLocaleString():'—';
+  }
+}
+
+
+const MAP_PRESETS_FALLBACK=[];
+let MAP_PRESETS=MAP_PRESETS_FALLBACK.slice();
+let MAP_SELECTED=null;
+function escHtml(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function renderMapsList(){
+  document.getElementById('mapsCount').textContent=MAP_PRESETS.length+' MAPS';
+  document.getElementById('mapsCount2').textContent=MAP_PRESETS.length+' MAPS';
+  document.getElementById('mapsList').innerHTML=MAP_PRESETS.map((m,i)=>
+    '<button class="map-preset" data-map="'+escHtml(m.id)+'"><span class="map-num">'+String(i+1).padStart(2,'0')+'</span><span>'+escHtml(m.name)+'</span><span class="map-arrow">›</span></button>'
+  ).join('') || '<p class="maps-sub">No maps available.</p>';
+  document.querySelectorAll('[data-map]').forEach(btn=>btn.onclick=()=>showMapDetail(btn.getAttribute('data-map')));
+}
+function showMapDetail(id){
+  MAP_SELECTED=MAP_PRESETS.find(m=>String(m.id)===String(id))||null;
+  if(!MAP_SELECTED) return;
+  const img=MAP_SELECTED.image_url||MAP_SELECTED.photo_url||MAP_SELECTED.image||'';
+  document.getElementById('mapPhoto').innerHTML=img
+    ? '<img class="map-photo" src="'+escHtml(img)+'" alt="">'
+    : '<div class="map-photo">🗺️</div>';
+  document.getElementById('mapName').textContent=MAP_SELECTED.name||'Map';
+  document.getElementById('mapDesc').textContent=MAP_SELECTED.description||MAP_SELECTED.desc||'';
+  document.getElementById('mapGenerate').textContent='🏠 Generate '+(MAP_SELECTED.name||'Map').replace(/\s*🚀\s*/g,'');
+  document.getElementById('mapsListView').style.display='none';
+  document.getElementById('mapsDetailView').style.display='block';
+}
+async function openMaps(){
+  document.getElementById('mapsListView').style.display='block';
+  document.getElementById('mapsDetailView').style.display='none';
+  document.getElementById('mapsModal').classList.add('show');
+  renderMapsList();
+  try{
+    const data=await api('/api/maps',{});
+    const presets=data && (data.maps||data.presets);
+    if(Array.isArray(presets)){
+      MAP_PRESETS=presets.map(m=>({id:m.id||m.key||m.name,name:m.name||m.title||'Map',description:m.description||m.desc||'',image_url:m.image_url||m.photo_url||m.image||''}));
+      renderMapsList();
+    }
+  }catch(e){}
+}
+document.getElementById('mapsClose').onclick=()=>document.getElementById('mapsModal').classList.remove('show');
+document.getElementById('mapsClose2').onclick=()=>document.getElementById('mapsModal').classList.remove('show');
+document.getElementById('mapBack').onclick=()=>{
+  document.getElementById('mapsDetailView').style.display='none';
+  document.getElementById('mapsListView').style.display='block';
+};
+document.getElementById('mapGenerate').onclick=async()=>{
+  if(!MAP_SELECTED) return;
+  toast('Inject map running…');
+  const r=await api('/api/action',{action:'map_inject',value:String(MAP_SELECTED.id)});
+  toast(r.message||r.error||'OK');
+  if(r.ok) document.getElementById('mapsModal').classList.remove('show');
+};
+
+
+
+let DESIGN_SOURCES=[
+ {id:'anime',name:'Anime Designs 🌸',description:'Anime designs',category:'Anime'},
+ {id:'clean',name:'Clean Designs ✨',description:'Clean designs',category:'Clean'},
+ {id:'hd_logos',name:'HD Logos 📦',description:'HD logos and more',category:'HD Logos'},
+ {id:'mixed',name:'Mixed Designs 🥶',description:'Mixed designs',category:'Mixed'}
+];
+let DESIGN_CAT='All', DESIGN_PAGE=0;
+function designFiltered(){
+  const q=(document.getElementById('designSearch').value||'').toLowerCase();
+  return DESIGN_SOURCES.filter(d=>(DESIGN_CAT==='All'||d.category===DESIGN_CAT)&&
+    (!q||(d.name+' '+d.description+' '+d.category).toLowerCase().includes(q)));
+}
+function renderDesigns(){
+  const cats=['All',...new Set(DESIGN_SOURCES.map(d=>d.category||'Mixed'))];
+  document.getElementById('designChips').innerHTML=cats.map(c=>{
+    const n=c==='All'?DESIGN_SOURCES.length:DESIGN_SOURCES.filter(d=>d.category===c).length;
+    return '<button class="design-chip'+(c===DESIGN_CAT?' on':'')+'" data-cat="'+escHtml(c)+'">'+escHtml(c)+' · '+n+'</button>';
+  }).join('');
+  document.querySelectorAll('.design-chip').forEach(b=>b.onclick=()=>{DESIGN_CAT=b.dataset.cat;DESIGN_PAGE=0;renderDesigns();});
+  const list=designFiltered();
+  const pages=Math.max(1,Math.ceil(list.length/8));
+  DESIGN_PAGE=Math.max(0,Math.min(DESIGN_PAGE,pages-1));
+  const page=list.slice(DESIGN_PAGE*8,DESIGN_PAGE*8+8);
+  document.getElementById('designCount').textContent=list.length+' / '+DESIGN_SOURCES.length+' SOURCES';
+  document.getElementById('designList').innerHTML=page.map((d,i)=>
+    '<button class="design-item" data-design="'+escHtml(d.id)+'"><span class="design-num">'+String(DESIGN_PAGE*8+i+1).padStart(2,'0')+'</span><span><span class="design-name">'+escHtml(d.name)+'</span><div class="design-desc">'+escHtml(d.description||'')+'</div><span class="design-cat">'+escHtml((d.category||'Mixed').toUpperCase())+'</span></span><span class="design-arrow">›</span></button>'
+  ).join('')||'<p class="design-sub">No design sources yet.</p>';
+  document.querySelectorAll('[data-design]').forEach(b=>b.onclick=async()=>{
+    toast('Generating account…');
+    const r=await api('/api/action',{action:'design_generate',value:b.dataset.design});
+    toast(r.message||r.error||'OK');
+    if(r.ok) document.getElementById('designsModal').classList.remove('show');
+  });
+  document.getElementById('designRange').textContent=list.length?((DESIGN_PAGE*8+1)+'–'+Math.min(list.length,DESIGN_PAGE*8+8)+' of '+list.length):'0 of 0';
+  document.getElementById('designPage').textContent=(DESIGN_PAGE+1)+' / '+pages;
+  document.getElementById('designPrev').disabled=DESIGN_PAGE<=0;
+  document.getElementById('designNext').disabled=DESIGN_PAGE>=pages-1;
+}
+async function openDesigns(){
+  DESIGN_CAT='All'; DESIGN_PAGE=0;
+  document.getElementById('designSearch').value='';
+  document.getElementById('designsModal').classList.add('show');
+  renderDesigns();
+  try{
+    const data=await api('/api/designs',{});
+    if(data && Array.isArray(data.designs) && data.designs.length){
+      DESIGN_SOURCES=data.designs; renderDesigns();
+    }
+  }catch(e){}
+}
+document.getElementById('designSearch').addEventListener('input',()=>{DESIGN_PAGE=0;renderDesigns();});
+document.getElementById('designPrev').onclick=()=>{DESIGN_PAGE--;renderDesigns();};
+document.getElementById('designNext').onclick=()=>{DESIGN_PAGE++;renderDesigns();};
+document.getElementById('designsClose').onclick=()=>document.getElementById('designsModal').classList.remove('show');
+
+async function openPrefix(){
+  const r=await api('/api/clone_prefix',{});
+  if(!r.ok){ toast(r.error||'Failed'); return; }
+  document.getElementById('prefixCurrent').innerHTML=
+    'Current prefix: '+escHtml(r.prefix)+' → '+escHtml(r.example)+'<br>Unlimited changes.<br>Leave a field blank to keep it.';
+  document.getElementById('prefixIn').value='';
+  document.getElementById('prefixPass').value='';
+  document.getElementById('prefixCount').textContent='0/6 caracteres';
+  document.getElementById('prefixModal').classList.add('show');
+}
+document.getElementById('prefixIn').addEventListener('input',e=>{
+  e.target.value=e.target.value.replace(/[^A-Za-z0-9]/g,'').slice(0,6);
+  document.getElementById('prefixCount').textContent=e.target.value.length+'/6 caracteres';
+});
+document.getElementById('prefixCancel').onclick=()=>document.getElementById('prefixModal').classList.remove('show');
+document.getElementById('prefixReset').onclick=async()=>{
+  const r=await api('/api/clone_prefix',{reset:true});
+  toast(r.ok?('Prefix: '+r.prefix):(r.error||'Failed'));
+  if(r.ok) document.getElementById('prefixModal').classList.remove('show');
+};
+document.getElementById('prefixOk').onclick=async()=>{
+  const prefix=document.getElementById('prefixIn').value.trim();
+  const password=document.getElementById('prefixPass').value;
+  if(password && password.length<6){ toast('Password min 6 characters'); return; }
+  const r=await api('/api/clone_prefix',{prefix:prefix,password:password});
+  toast(r.ok?('✅ Prefix: '+r.example):(r.error||'Failed'));
+  if(r.ok) document.getElementById('prefixModal').classList.remove('show');
+};
+
+async function runAction(a){
+  if(!SUB.active){ toast('Subscription required'); return; }
+  if(!CPM_OK){ location.href='./login.html'; return; }
+
+  if(a==='map_inject') return openMaps();
+  if(a==='clone_prefix') return openPrefix();
+  if(a==='design_generate') return openDesigns();
+  if(a==='vinyl_car_to_car') return promptModal('Copy vinyl — car to car','Copy the vinyl design from one of your cars to another. Log out of the game first.',['From Car ID','To Car ID'], async (f,t)=>{
+    document.getElementById('modal').classList.remove('show');
+    if(!/^\d+$/.test(String(f||'').trim())||!/^\d+$/.test(String(t||'').trim())){ toast('Both Car IDs required'); return; }
+    toast('Copy vinyl running…');
+    const r=await api('/api/action',{action:'vinyl_car_to_car',value:String(f).trim()+'|'+String(t).trim()});
+    toast(r.message||r.error||'OK');
+  });
+  if(a==='bulk_change_pass') return promptModal('Bulk change password','Accounts separated by ; — email:pass; email:pass. All get the new password. Result on Telegram.',['a@mail:pass; b@mail:pass','New password (min 6)'], async (acc,np)=>{
+    document.getElementById('modal').classList.remove('show');
+    if(!String(acc||'').includes(':')||String(np||'').length<6){ toast('Accounts + new password (min 6) required'); return; }
+    toast('Bulk change password running…');
+    const r=await api('/api/action',{action:'bulk_change_pass',value:acc+'|'+np});
+    toast(r.message||r.error||'OK');
+  });
+  if(a==='bulk_change_email') return promptModal('Bulk change email','Accounts separated by ; — email:pass; email:pass. Each gets a new Gmail with your prefix. New accounts sent on Telegram.',['a@mail:pass; b@mail:pass','Prefix e.g. David'], async (acc,pfx)=>{
+    document.getElementById('modal').classList.remove('show');
+    if(!String(acc||'').includes(':')){ toast('Accounts required'); return; }
+    toast('Bulk change email running…');
+    const r=await api('/api/action',{action:'bulk_change_email',value:acc+'|'+(String(pfx||'').trim()||'ZYN')});
+    toast(r.message||r.error||'OK');
+  });
+  if(a==='friends_clone_one') return promptModal('Clone friend — one','Source email:password + friend name or ID. Clones only that friend into your logged-in account.',['source@mail:pass','Friend name or ID'], async (s,f)=>{
+    document.getElementById('modal').classList.remove('show');
+    if(!s||!s.includes(':')||!String(f||'').trim()){ toast('Source + friend name/ID required'); return; }
+    toast('Clone friend running…');
+    const r=await api('/api/action',{action:'friends_clone_one',value:s+'|'+String(f).trim()});
+    toast(r.message||r.error||'OK');
+  });
+  if(a==='chrome_design_one') return promptModal('Chrome design','Enter Car ID. Chrome paint + chrome vinyl design. Log out of the game first.',['Car ID'], async (cid)=>{
+    document.getElementById('modal').classList.remove('show');
+    if(!/^\d+$/.test(String(cid||'').trim())){ toast('Car ID required'); return; }
+    toast('Chrome design running…');
+    const r=await api('/api/action',{action:'chrome_design_one',value:String(cid).trim()});
+    toast(r.message||r.error||'OK');
+  });
+  if(a==='chrome_design_all'){ toast('Chrome design all cars running…'); const r=await api('/api/action',{action:'chrome_design_all'}); toast(r.message||r.error||'OK'); return; }
+  if(a==='clone_ultimate') return promptModal('Ultimate bulk clone','Source email:password + count. Creates accounts with EVERYTHING: map, cars, designs, friends, name, money, unlocks.',['source@mail:pass','10'], async (s,n)=>{
+    document.getElementById('modal').classList.remove('show');
+    const sp=String(s||'').split(':'); if(sp.length<2){ toast('Source email:password required'); return; }
+    toast('Ultimate bulk clone running…');
+    const r=await api('/api/bulk_clone',{src_email:sp[0],src_pass:sp.slice(1).join(':'),count:parseInt(n||'1',10)||1,ultimate:true});
+    toast(r.message||r.error||'OK');
+    if(r.job_id) pollJob(r.job_id);
+  });
+  if(a==='friends_clone') return promptModal('Clone friends','Source email:password. Copies all friends from that account into your logged-in account. Log out of the game first.',['source@mail:pass'], async (s)=>{
+    document.getElementById('modal').classList.remove('show');
+    if(!s||!s.includes(':')){ toast('Source email:password required'); return; }
+    toast('Clone friends running…');
+    const r=await api('/api/action',{action:'friends_clone',value:s});
+    toast(r.message||r.error||'OK');
+  });
+  if(a==='chrome_one') return promptModal('Chrome car','Enter Car ID. Paints that car chrome silver. Log out of the game first.',['Car ID'], async (cid)=>{
+    document.getElementById('modal').classList.remove('show');
+    if(!/^\d+$/.test(String(cid||'').trim())){ toast('Car ID required'); return; }
+    toast('Chrome running…');
+    const r=await api('/api/action',{action:'chrome_one',value:String(cid).trim()});
+    toast(r.message||r.error||'OK');
+  });
+  if(a==='chrome_all'){ toast('Chrome all cars running…'); const r=await api('/api/action',{action:'chrome_all'}); toast(r.message||r.error||'OK'); return; }
+  if(a==='bodykit_one') return promptModal('Copy bodykit','Source email:password + Car ID. Copies bumpers, spoiler and parts into your logged-in account. Target must own that car. Log out of the game first.',['source@mail:pass','Car ID'], async (s,cid)=>{
+    document.getElementById('modal').classList.remove('show');
+    if(!s||!s.includes(':')||!/^\d+$/.test(String(cid||'').trim())){ toast('Source email:password + Car ID required'); return; }
+    toast('Copy bodykit running…');
+    const r=await api('/api/action',{action:'bodykit_copy',value:s+'|'+String(cid).trim()});
+    toast(r.message||r.error||'OK');
+  });
+  if(a==='bodykit_all') return promptModal('Copy bodykit — all','Source email:password. Copies bodykit for every car that exists on both accounts into your logged-in account. Log out of the game first.',['source@mail:pass'], async (s)=>{
+    document.getElementById('modal').classList.remove('show');
+    if(!s||!s.includes(':')){ toast('Source email:password required'); return; }
+    toast('Copy bodykit running…');
+    const r=await api('/api/action',{action:'bodykit_copy',value:s+'|ALL'});
+    toast(r.message||r.error||'OK');
+  });
+  if(a==='map_copy') return promptModal('Copy map','Source account email:password. Its house/map is copied into your logged-in account. Log out of the game first.',['source@mail:pass'], async (s)=>{
+    document.getElementById('modal').classList.remove('show');
+    if(!s||!s.includes(':')){ toast('Source email:password required'); return; }
+    toast('Copy map running…');
+    const r=await api('/api/action',{action:'map_copy',value:s});
+    toast(r.message||r.error||'OK');
+  });
+
+  if(a==='acc_name') return promptModal('Change name','New player name',['Name'], async (v)=>{ document.getElementById('modal').classList.remove('show'); toast((await api('/api/action',{action:a,value:v})).message||'OK'); load(); });
+  if(a==='acc_rainbow_name') return promptModal('Rainbow Name','Enter the name to color per character in CPM and show in rainbow colors here. Max 20 visible characters.',['Name'], async (v)=>{
+    document.getElementById('modal').classList.remove('show');
+    if(!v){toast('Name is required');return;}
+    const r=await api('/api/action',{action:a,value:v});
+    toast(r.message||r.error||'Done');
+    if(r.ok) load();
+  });
+  if(a==='acc_custom_rainbow_name') return openRainbow(a,'🌈 Custom Rainbow Name');
+  if(a==='acc_id') return promptModal('Change ID','New CPM ID',['ID'], async (v)=>{ document.getElementById('modal').classList.remove('show'); toast((await api('/api/action',{action:a,value:v})).message||'OK'); load(); });
+  if(a==='acc_rainbow_id'){
+    const r=await api('/api/action',{action:a});
+    toast(r.message||r.error||'Done');
+    if(r.ok) load();
+    return;
+  }
+  if(a==='acc_custom_rainbow_id') return openRainbow(a,'🌈 Custom Rainbow ID');
+  if(a==='acc_email') return promptModal('Change email','New email',['Email'], async (v)=>{ document.getElementById('modal').classList.remove('show'); toast((await api('/api/action',{action:a,value:v})).message||'OK'); });
+  if(a==='acc_pass') return promptModal('Change password','New password',['Password'], async (v)=>{ document.getElementById('modal').classList.remove('show'); toast((await api('/api/action',{action:a,value:v})).message||'OK'); });
+  if(a==='eco_money_c') return promptModal('Custom money','Amount (max 50M)',['Amount'], async (v)=>{ document.getElementById('modal').classList.remove('show'); toast((await api('/api/action',{action:a,value:v})).message||'OK'); load(); });
+  if(a==='eco_coin_c') return promptModal('Custom coins','Amount (max 500K)',['Amount'], async (v)=>{ document.getElementById('modal').classList.remove('show'); toast((await api('/api/action',{action:a,value:v})).message||'OK'); load(); });
+  if(a==='veh_one') return promptModal('Unlock car','Car ID',['Car ID'], async (v)=>{ document.getElementById('modal').classList.remove('show'); toast((await api('/api/action',{action:a,value:v})).message||'OK'); });
+  if(a==='veh_siren_one') return promptModal('Siren one car','Car ID',['Car ID'], async (v)=>{ document.getElementById('modal').classList.remove('show'); toast((await api('/api/action',{action:a,value:v})).message||'OK'); });
+  if(a==='vinyl_one') return promptModal('Transfer vinyl — one car','Source email:password · Target email:password · Car ID (same car on both accounts). Target must already own that car.',['Source email:password','Target email:password','Car ID'], async (source,target,cid)=>{
+    if(!source||!source.includes(':')){ toast('Source must be email:password'); return; }
+    if(!target||!target.includes(':')){ toast('Target must be email:password'); return; }
+    if(!cid||!/^\d+$/.test(cid.trim())){ toast('Enter numeric Car ID'); return; }
+    document.getElementById('modal').classList.remove('show');
+    toast('Vinyl transfer running…');
+    const r=await api('/api/action',{action:'vinyl_one',value:source+'|'+target+'|'+cid.trim()});
+    toast(r.message||r.error||'OK');
+  });
+  if(a==='vinyl_all') return promptModal('Transfer vinyl — all matching cars','Enter source and target email:password. Only cars with matching IDs on both accounts are copied.',['Source email:password','Target email:password'], async (source,target)=>{
+    document.getElementById('modal').classList.remove('show');
+    toast('Vinyl all running…');
+    const r=await api('/api/action',{action:'vinyl_all',value:source+'|'+target});
+    toast(r.message||r.error||'OK');
+  });
+  if(a==='car_one') return promptModal('Clone single car','Source email:password · Target email:password · Car ID from source garage.',['Source email:password','Target email:password','Car ID'], async (s,t,cid)=>{
+    if(!s||!s.includes(':')){ toast('Source must be email:password'); return; }
+    if(!t||!t.includes(':')){ toast('Target must be email:password'); return; }
+    if(!cid||!/^\d+$/.test(cid.trim())){ toast('Enter numeric Car ID'); return; }
+    document.getElementById('modal').classList.remove('show');
+    toast('Clone car running…');
+    const r=await api('/api/action',{action:'car_one',value:s+'|'+t+'|'+cid.trim()});
+    toast(r.message||r.error||'OK');
+  });
+  if(a==='car_all') return promptModal('Clone all cars','Enter source and target email:password. All source cars are copied to the target account.',['Source email:password','Target email:password'], async (s,t)=>{
+    document.getElementById('modal').classList.remove('show');
+    toast('Clone cars running…');
+    const r=await api('/api/action',{action:'car_all',value:s+'|'+t});
+    toast(r.message||r.error||'OK');
+  });
+  if(a==='plate_create_photo'){
+    document.getElementById('platePhotoModal').classList.add('show');
+    return;
+  }
+  if(a==='account_details'){ document.getElementById('btnDetails')?.click(); if(!document.getElementById('btnDetails')){ document.getElementById('detailsModal').classList.add('show'); const dr=document.getElementById('detailsRefresh'); if(dr) dr.click(); } return; }
+  if(a==='anti_flying'){
+    toast('Anti Flying running…');
+    const r=await api('/api/action',{action:'anti_flying',value:''});
+    toast(r.message||r.error||'OK');
+    return;
+  }
+  if(a==='anti_flying_bulk') return promptModal('Anti Flying Bulk','Fix flying cars in many accounts. One account per line: email:password',['email1@gmail.com:pass; email2@gmail.com:pass'], async (v)=>{
+    toast('Anti Flying Bulk running…');
+    const r=await api('/api/action',{action:'anti_flying_bulk',value:v});
+    toast(r.message||r.error||'OK');
+  });
+  if(a==='remove_head'){
+    document.getElementById('headModal').classList.add('show');
+    return;
+  }
+  if(a==='plate_copy') return promptModal('Copy plates','Enter source and target email:password. Source plates are copied to the target account.',['Source email:password','Target email:password'], async (s,t)=>{
+    document.getElementById('modal').classList.remove('show');
+    toast('Copy plates running…');
+    const r=await api('/api/action',{action:'plate_copy',value:s+'|'+t});
+    toast(r.message||r.error||'OK');
+  });
+
+  if(a==='clone_one') return promptModal('Clone account','Copies money, coin, clothes, cars, rank, unlocks (not friends/ID)',['source@mail:pass','target@mail:pass'], async (s,t)=>{
+    document.getElementById('modal').classList.remove('show');
+    const sp=s.split(':'), tp=t.split(':');
+    const r=await api('/api/clone',{src_email:sp[0],src_pass:sp.slice(1).join(':'),tgt_email:tp[0],tgt_pass:tp.slice(1).join(':')});
+    if(r.job_id){ const j=await pollJob(r.job_id); toast((j&&j.message)||r.message||'Done'); }
+    else toast(r.message||r.error||'OK');
+  });
+  if(a==='clone_all') return promptModal('Clone All','Copies EVERYTHING from source to target: name, money, coins, clothes, unlocks, rank, plates, all cars and house/map. Log out of the target account in the game first.',['source@mail:pass','target@mail:pass'], async (s,t)=>{
+    document.getElementById('modal').classList.remove('show');
+    const sp=s.split(':'), tp=t.split(':');
+    if(sp.length<2||tp.length<2){ toast('Source and target email:password required'); return; }
+    toast('Clone All running…');
+    const r=await api('/api/clone_all',{src_email:sp[0],src_pass:sp.slice(1).join(':'),tgt_email:tp[0],tgt_pass:tp.slice(1).join(':')});
+    if(r.job_id){ const j=await pollJob(r.job_id); toast((j&&j.message)||r.message||'Done'); }
+    else toast(r.message||r.error||'OK');
+  });
+  if(a==='clone_bulk') return promptModal('Bulk clone','Source email:password + count. Copies money coin clothes cars rank unlocks. 5 workers. You can HIDE progress and keep using the app.',['source@mail:pass','50'], async (s,n)=>{
+    document.getElementById('modal').classList.remove('show');
+    const sp=s.split(':');
+    const r=await api('/api/bulk_clone',{src_email:sp[0],src_pass:sp.slice(1).join(':'),count:parseInt(n||'1',10)||1});
+    if(r.job_id){ const j=await pollJob(r.job_id); toast((j&&j.message)||r.message||'Done'); }
+    else toast(r.message||r.error||'OK');
+  });
+
+  if(a==='bump_one') return promptBumperModal('Remove bumper — one car','Enter Car ID, then choose Front / Rear / Both.',true, async (cid,part)=>{
+    if(!cid||!/^\d+$/.test(String(cid).trim())){ toast('Car ID required'); return; }
+    document.getElementById('modal').classList.remove('show');
+    toast('Removing '+part+' bumper on car '+cid+'…');
+    const r=await api('/api/action',{action:bumperAction('one',part),value:String(cid).trim()});
+    toast(r.message||r.error||'Bumper job started');
+  });
+  if(a==='bump_all') return promptBumperModal('Remove bumper — all cars','Choose Front, Rear, or Both for every car.',false, async (_cid,part)=>{
+    document.getElementById('modal').classList.remove('show');
+    toast('Removing '+part+' bumper from all cars…');
+    const r=await api('/api/action',{action:bumperAction('all',part)});
+    toast(r.message||r.error||'Bumper job started');
+  });
+  toast('Running…');
+  const r=await api('/api/action',{action:a});
+  toast(r.message||r.error||'Done');
+  if(['eco_money','eco_coin','acc_rank','acc_refresh'].includes(a)) load();
+}
+
+document.getElementById('menu').addEventListener('click', e=>{
+  const btn=e.target.closest('[data-a]'); if(!btn) return;
+  runAction(btn.getAttribute('data-a'));
+});
+document.getElementById('quick3d').addEventListener('click', e=>{
+  const btn=e.target.closest('[data-a]'); if(!btn) return;
+  runAction(btn.getAttribute('data-a'));
+});
+document.getElementById('btnOut').onclick=async()=>{ await api('/api/cpm_logout',{}); location.href='./login.html'; };
+document.getElementById('planClose').onclick=()=>{document.getElementById('plans').classList.remove('show');document.body.style.overflow='';};
+
+document.getElementById('btnSub').onclick = async () => {
+  try {
+    const res = await fetch('/api/plans');
+    const data = await safeJson(res);
+    renderStarsPlans(data.plans || []);
+  } catch (e) {
+    renderStarsPlans([]);
+  }
+  document.getElementById('plans').classList.add('show');
+  applyLang(LANG);
+  document.body.style.overflow='hidden';
+};
+
+
+/* Function search: filter rows by name, hide empty sections */
+(function(){
+  var input=document.getElementById('fnSearch');
+  if(!input) return;
+  var menu=document.getElementById('menu');
+  function norm(s){return (s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
+  function apply(){
+    var q=norm(input.value.trim());
+    var visible=0, sec=null, secVisible=false;
+    var kids=[].slice.call(menu.children);
+    function closeSec(){ if(sec) sec.style.display=secVisible?'':'none'; }
+    kids.forEach(function(el){
+      if(el.classList.contains('sec')){ closeSec(); sec=el; secVisible=false; return; }
+      if(el.classList.contains('row')){
+        var match=!q || norm(el.textContent).indexOf(q)>=0 || norm(el.getAttribute('data-a')||'').indexOf(q)>=0;
+        el.style.display=match?'':'none';
+        if(match){ visible++; secVisible=true; }
+      }
+    });
+    closeSec();
+    document.getElementById('noResults').style.display=(q&&!visible)?'block':'none';
+  }
+  input.addEventListener('input',apply);
+  document.getElementById('fnSearchClear').onclick=function(){ input.value=''; apply(); input.focus(); };
+})();
+
+
+/* Language switcher: English default, Español, Português */
+const I18N = {es:{"Account": "Cuenta", "Economy": "Economía", "Unlocks": "Desbloqueos", "Vehicles": "Vehículos", "Bumper": "Parachoques", "Vinyl & Cars": "Vinilo y carros", "Bodykit": "Bodykit", "Plates": "Placas", "Maps": "Mapas", "Clone": "Clonar", "Change name": "Cambiar nombre", "Custom Rainbow Name": "Nombre arcoíris", "Change ID": "Cambiar ID", "Custom Rainbow ID": "ID arcoíris", "Change email": "Cambiar correo", "Change password": "Cambiar contraseña", "King rank": "Rango rey", "Refresh account": "Actualizar cuenta", "Money 50M": "Dinero 50M", "Coins 500K": "Monedas 500K", "Custom money": "Dinero personalizado", "Custom coins": "Monedas personalizadas", "W16 engine": "Motor W16", "Smoke": "Humo", "Max fuel": "Combustible máximo", "No damage": "Sin daño", "Horns": "Bocinas", "Animations": "Animaciones", "All houses": "Todas las casas", "Wheels": "Ruedas", "Complete levels": "Completar niveles", "All clothes": "Toda la ropa", "Execute all unlocks": "Ejecutar todos los desbloqueos", "Unlock all cars": "Desbloquear todos los carros", "Unlock single car": "Desbloquear un carro", "Unlock W124": "Desbloquear W124", "Unlock Camry": "Desbloquear Camry", "Siren all cars": "Sirena todos los carros", "Siren one car": "Sirena un carro", "Remove bumper": "Quitar parachoques", "Remove bumper all cars": "Quitar parachoques a todos", "Transfer vinyl — one car": "Transferir vinilo — un carro", "Transfer vinyl — all matching cars": "Transferir vinilo — todos", "Clone single car": "Clonar un carro", "Clone cars (all)": "Clonar carros (todos)", "Copy plates (from account)": "Copiar placas (de cuenta)", "Copy bodykit — one car": "Copiar bodykit — un carro", "Copy bodykit — all matching cars": "Copiar bodykit — todos", "Inject plates": "Inyectar placas", "Inject maps": "Inyectar mapas", "Copy map (from account)": "Copiar mapa (de cuenta)", "Cloning prefix": "Prefijo de clonación", "Clone account": "Clonar cuenta", "Clone All (everything)": "Clonar todo", "Bulk clone (max 0)": "Clonación masiva (máx. 0)", "Search function… e.g. clone, map, bodykit": "Buscar función… ej: clone, map, bodykit", "No results": "Sin resultados", "Subscription": "Suscripción", "No active subscription": "Sin suscripción activa", "SUBSCRIPTION PLANS": "PLANES DE SUSCRIPCIÓN", "Tap a plan to request it. The admin activates it after payment.": "Toca un plan para pedirlo. El admin lo activa después del pago.", "Contact to buy": "Contactar para comprar", "24 hours": "24 horas", "1 day": "1 día", "7 days": "7 días", "30 days": "30 días", "No expiration": "Sin vencimiento", "CLOSE": "CERRAR", "Friends":"Amigos","Chrome":"Cromo","Clone friends":"Clonar amigos","Clone friend — one":"Clonar amigo — uno","Chrome car — one car":"Cromar carro — uno","Chrome cars — all cars":"Cromar carros — todos","Chrome design — one car":"Diseño cromo — un carro","Chrome design — all cars":"Diseño cromo — todos","Ultimate bulk clone":"Clonación masiva ultimate","Copy vinyl — car to car":"Copiar vinilo — carro a carro","Bulk change password":"Cambiar contraseña bulk","Bulk change email":"Cambiar correo bulk","Generate Account with Design":"Generar cuenta con diseño","Language": "Idioma"}, pt:{"Account": "Conta", "Economy": "Economia", "Unlocks": "Desbloqueios", "Vehicles": "Veículos", "Bumper": "Para-choque", "Vinyl & Cars": "Vinil e carros", "Bodykit": "Bodykit", "Plates": "Placas", "Maps": "Mapas", "Clone": "Clonar", "Change name": "Mudar nome", "Custom Rainbow Name": "Nome arco-íris", "Change ID": "Mudar ID", "Custom Rainbow ID": "ID arco-íris", "Change email": "Mudar e-mail", "Change password": "Mudar senha", "King rank": "Rank rei", "Refresh account": "Atualizar conta", "Money 50M": "Dinheiro 50M", "Coins 500K": "Moedas 500K", "Custom money": "Dinheiro personalizado", "Custom coins": "Moedas personalizadas", "W16 engine": "Motor W16", "Smoke": "Fumaça", "Max fuel": "Combustível máximo", "No damage": "Sem dano", "Horns": "Buzinas", "Animations": "Animações", "All houses": "Todas as casas", "Wheels": "Rodas", "Complete levels": "Completar níveis", "All clothes": "Todas as roupas", "Execute all unlocks": "Executar todos os desbloqueios", "Unlock all cars": "Desbloquear todos os carros", "Unlock single car": "Desbloquear um carro", "Unlock W124": "Desbloquear W124", "Unlock Camry": "Desbloquear Camry", "Siren all cars": "Sirene todos os carros", "Siren one car": "Sirene um carro", "Remove bumper": "Remover para-choque", "Remove bumper all cars": "Remover para-choque de todos", "Transfer vinyl — one car": "Transferir vinil — um carro", "Transfer vinyl — all matching cars": "Transferir vinil — todos", "Clone single car": "Clonar um carro", "Clone cars (all)": "Clonar carros (todos)", "Copy plates (from account)": "Copiar placas (de conta)", "Copy bodykit — one car": "Copiar bodykit — um carro", "Copy bodykit — all matching cars": "Copiar bodykit — todos", "Inject plates": "Injetar placas", "Inject maps": "Injetar mapas", "Copy map (from account)": "Copiar mapa (de conta)", "Cloning prefix": "Prefixo de clonagem", "Clone account": "Clonar conta", "Clone All (everything)": "Clonar tudo", "Bulk clone (max 0)": "Clonagem em massa (máx. 0)", "Search function… e.g. clone, map, bodykit": "Buscar função… ex: clone, map, bodykit", "No results": "Sem resultados", "Subscription": "Assinatura", "No active subscription": "Sem assinatura ativa", "SUBSCRIPTION PLANS": "PLANOS DE ASSINATURA", "Tap a plan to request it. The admin activates it after payment.": "Toque num plano para pedir. O admin ativa após o pagamento.", "Contact to buy": "Contatar para comprar", "24 hours": "24 horas", "1 day": "1 dia", "7 days": "7 dias", "30 days": "30 dias", "No expiration": "Sem vencimento", "CLOSE": "FECHAR", "Friends":"Amigos","Chrome":"Cromo","Clone friends":"Clonar amigos","Clone friend — one":"Clonar amigo — um","Chrome car — one car":"Cromar carro — um","Chrome cars — all cars":"Cromar carros — todos","Chrome design — one car":"Design cromo — um carro","Chrome design — all cars":"Design cromo — todos","Ultimate bulk clone":"Clonagem em massa ultimate","Copy vinyl — car to car":"Copiar vinil — carro a carro","Bulk change password":"Mudar senha em massa","Bulk change email":"Mudar e-mail em massa","Generate Account with Design":"Gerar conta com design","Language": "Idioma"}};
+let LANG = localStorage.getItem('zyn_lang') || 'en';
+const _origText = new WeakMap();
+function applyLang(lang){
+  LANG = lang; localStorage.setItem('zyn_lang', lang);
+  const dict = I18N[lang] || {};
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  let node;
+  while(node = walker.nextNode()){
+    if(!_origText.has(node)) _origText.set(node, node.nodeValue);
+    const orig = _origText.get(node);
+    const key = orig.trim();
+    if(dict[key]) node.nodeValue = orig.replace(key, dict[key]);
+    else {
+      // phrases inside longer text, e.g. "💎 ⭐ Contact to buy"
+      let out = orig;
+      Object.keys(dict).sort((a,b)=>b.length-a.length).forEach(k=>{
+        if(k.length>3 && out.indexOf(k)>=0) out = out.split(k).join(dict[k]);
+      });
+      node.nodeValue = out;
+    }
+  }
+  const search = document.getElementById('fnSearch');
+  if(search) search.placeholder = dict['Search function… e.g. clone, map, bodykit'] || 'Search function… e.g. clone, map, bodykit';
+  document.getElementById('btnLang').textContent = '🌐 ' + lang.toUpperCase();
+  document.querySelectorAll('#langModal [data-lang]').forEach(b=>{
+    b.style.borderColor = b.getAttribute('data-lang')===lang ? '#10b981' : '';
+  });
+}
+document.getElementById('btnLang').onclick = ()=>document.getElementById('langModal').classList.add('show');
+document.getElementById('langClose').onclick = ()=>document.getElementById('langModal').classList.remove('show');
+document.querySelectorAll('#langModal [data-lang]').forEach(b=>{
+  b.onclick = ()=>{ applyLang(b.getAttribute('data-lang')); document.getElementById('langModal').classList.remove('show'); };
+});
+applyLang(LANG);
+
+load().catch(e=>toast(String(e)));
+
+/* Category nav filter (UI only) */
+(function(){
+  const _sl = document.getElementById('subLine');
+  if(!_sl) return;
+  const obs = new MutationObserver(()=>{
+    const t = document.getElementById('termClearance');
+    if(!t) return;
+    const s = (_sl.textContent||'').toLowerCase();
+    if(s.includes('no active') || s.includes('subscription —') || s.includes('subscription -')) t.textContent='RESTRICTED';
+    else t.textContent='GRANTED';
+  });
+  obs.observe(_sl,{childList:true,characterData:true,subtree:true});
+})();
+
+
+
+
+(function(){
+  function filterSec(key){
+    document.querySelectorAll('[data-nav]').forEach(b=>b.classList.toggle('active', b.getAttribute('data-nav')===key));
+    document.querySelectorAll('.feat-section').forEach(s=>{
+      s.style.display = (key==='all' || s.getAttribute('data-sec')===key) ? '' : 'none';
+    });
+  }
+  document.querySelectorAll('[data-nav]').forEach(btn=>{
+    btn.addEventListener('click', ()=>filterSec(btn.getAttribute('data-nav')));
+  });
+  const c=document.getElementById('mx');
+  if(c&&c.getContext){
+    const ctx=c.getContext('2d');let w,h,cols,drops,raf;
+    const chars='01アイウエオD3MONOG#$%<>';
+    function resize(){w=c.width=innerWidth;h=c.height=innerHeight;cols=Math.floor(w/14);drops=Array(cols).fill(1)}
+    function draw(){
+      ctx.fillStyle='rgba(2,2,2,0.08)';ctx.fillRect(0,0,w,h);
+      ctx.fillStyle='#8A00FF';ctx.font='11px monospace';
+      for(let i=0;i<drops.length;i++){
+        ctx.globalAlpha=.25+Math.random()*.45;
+        ctx.fillText(chars[Math.floor(Math.random()*chars.length)],i*14,drops[i]*14);
+        if(drops[i]*14>h&&Math.random()>.975)drops[i]=0;drops[i]++;
+      }
+      ctx.globalAlpha=1;raf=requestAnimationFrame(draw);
+    }
+    resize();draw();
+    addEventListener('resize',resize,{passive:true});
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelAnimationFrame(raf);else draw()});
+  }
+})();
+
+</script>
+
+<div class="prog-modal" id="cloneProg">
+  <div class="prog-card">
+    <h3>CLONING PROGRESS</h3>
+    <div class="prog-pct" id="clonePct">0%</div>
+    <div class="prog-bar"><i id="cloneBar"></i></div>
+    <div class="prog-msg" id="cloneMsg" style="white-space:pre-line;text-align:left">CLONING PROGRESS
+
+Starting…
+ETA finish: —</div>
+    <div class="prog-actions">
+      <button type="button" class="prog-hide" id="btnHideProg">HIDE — keep using app</button>
+    </div>
+  </div>
+</div>
+<div class="prog-mini" id="cloneMini">
+  <div class="row">
+    <span class="pct" id="miniPct">0%</span>
+    <span class="eta" id="miniEta">ETA —</span>
+    <button type="button" class="prog-hide" id="btnShowProg" style="flex:0;padding:6px 10px;font-size:.75rem">SHOW</button>
+  </div>
+  <div class="bar"><i id="miniBar"></i></div>
+</div>
+
+
+
+
+<script>
+(function(){
+  let platePixels=null;
+  const fileInp=document.getElementById('platePhotoFile');
+  if(fileInp) fileInp.onchange=()=>{
+    const f=fileInp.files&&fileInp.files[0]; if(!f) return;
+    const img=new Image();
+    img.onload=()=>{
+      const W=42,H=21;
+      const cv=document.createElement('canvas'); cv.width=W; cv.height=H;
+      const cx=cv.getContext('2d');
+      cx.fillStyle='#ffffff'; cx.fillRect(0,0,W,H);
+      cx.drawImage(img,0,0,W,H);
+      const d=cx.getImageData(0,0,W,H).data;
+      platePixels=[];
+      for(let i=0;i<W*H;i++) platePixels.push([d[i*4],d[i*4+1],d[i*4+2]]);
+      const pv=document.getElementById('platePreview');
+      const px=pv.getContext('2d');
+      px.imageSmoothingEnabled=false;
+      px.drawImage(cv,0,0,pv.width,pv.height);
+      document.getElementById('platePreviewTxt').textContent='';
+    };
+    img.src=URL.createObjectURL(f);
+  };
+  const gen=document.getElementById('plateGenerate');
+  if(gen) gen.onclick=async()=>{
+    if(!platePixels){ toast('Pick an image first'); return; }
+    toast('Generating plates…');
+    const r=await api('/api/action',{action:'plate_create_photo',value:JSON.stringify({w:42,h:21,pixels:platePixels})});
+    toast(r.message||r.error||'OK');
+    if(r.ok) document.getElementById('platePhotoModal').classList.remove('show');
+  };
+  const pc=document.getElementById('platePhotoClose');
+  if(pc) pc.onclick=()=>document.getElementById('platePhotoModal').classList.remove('show');
+
+  let headGender='male';
+  document.querySelectorAll('.head-gender').forEach(b=>b.onclick=()=>{
+    headGender=b.getAttribute('data-g');
+    document.querySelectorAll('.head-gender').forEach(x=>x.style.outline='');
+    b.style.outline='2px solid #a855f7';
+  });
+  const hr=document.getElementById('headRemove');
+  if(hr) hr.onclick=async()=>{
+    const r=await api('/api/action',{action:'remove_head',value:headGender});
+    toast(r.message||r.error||'OK');
+    document.getElementById('headModal').classList.remove('show');
+  };
+  const hrs=document.getElementById('headRestore');
+  if(hrs) hrs.onclick=async()=>{
+    const r=await api('/api/action',{action:'restore_head',value:headGender});
+    toast(r.message||r.error||'OK');
+    document.getElementById('headModal').classList.remove('show');
+  };
+  const hc=document.getElementById('headClose');
+  if(hc) hc.onclick=()=>document.getElementById('headModal').classList.remove('show');
+
+  async function loadDetails(){
+    const box=document.getElementById('detailsBody');
+    box.textContent='Loading…';
+    const d=await api('/api/account_details',{});
+    if(!d.ok){ box.textContent='❌ '+(d.error||'Failed'); return; }
+    const esc=s=>String(s==null?'—':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    let h='<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0">'
+      +'<div><small>NICKNAME</small><br><b>'+esc(d.nickname)+'</b></div>'
+      +'<div><small>ID</small><br><b>'+esc(d.player_id)+'</b></div>'
+      +'<div><small>MONEY</small><br><b>'+esc(Number(d.money||0).toLocaleString())+'</b></div>'
+      +'<div><small>COINS</small><br><b>'+esc(Number(d.coins||0).toLocaleString())+'</b></div>'
+      +'<div><small>TOTAL CARS</small><br><b>'+esc(d.total_cars)+'</b></div>'
+      +'<div><small>SUBSCRIPTION</small><br><b>'+esc(d.subscription)+'</b></div>'
+      +'<div style="grid-column:1/-1"><small>GMAIL</small><br><b>'+esc(d.gmail)+'</b></div></div>';
+    (d.unlocks||[]).forEach(u=>{
+      h+='<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;margin:6px 0;border:1px solid rgba(255,255,255,.12);border-radius:12px">'
+        +'<div><b>'+esc(u.name)+'</b><br><small style="color:var(--muted)">'+esc(u.desc)+'</small></div>'
+        +'<span style="font-size:1.2rem">'+(u.on?'✅':'❌')+'</span></div>';
+    });
+    box.innerHTML=h;
+  }
+  const bd=document.getElementById('btnDetails');
+  if(bd) bd.onclick=()=>{ document.getElementById('detailsModal').classList.add('show'); loadDetails(); };
+  const dr=document.getElementById('detailsRefresh');
+  if(dr) dr.onclick=loadDetails;
+  const dc=document.getElementById('detailsClose');
+  if(dc) dc.onclick=()=>document.getElementById('detailsModal').classList.remove('show');
+})();
+</script>
+</body></html>

@@ -1,0 +1,150 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>DΞMØN々꧂ CPM2</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#04070e;--card:rgba(11,18,32,.95);--line:rgba(0,229,255,.2);--text:#eef6ff;--muted:#7d92b2;--cyan:#00e5ff;--emerald:#00ff9d;--danger:#ff3b5c;--mono:ui-monospace,Menlo,Consolas,monospace;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;background:radial-gradient(ellipse 90% 50% at 50% -10%,rgba(0,229,255,.18),transparent 62%),linear-gradient(180deg,#050913,#03050b);color:var(--text);font-family:var(--sans);padding:12px 14px 56px}
+.wrap{max-width:430px;margin:0 auto}
+.top{display:flex;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:15px;padding:11px 13px;margin-bottom:12px}
+.brand{font-family:var(--mono);font-weight:800;font-size:.85rem;background:linear-gradient(90deg,#fff,var(--cyan),var(--emerald));-webkit-background-clip:text;color:transparent}
+.top button{font-family:var(--mono);font-size:.74rem;font-weight:800;background:rgba(0,229,255,.1);border:1px solid rgba(0,229,255,.3);color:var(--cyan);padding:6px 10px;border-radius:10px;cursor:pointer}
+.card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:14px;margin-bottom:12px}
+.profile{display:flex;gap:12px;align-items:center}
+.av{width:56px;height:56px;border-radius:16px;background:linear-gradient(145deg,rgba(0,229,255,.28),rgba(59,130,246,.25));border:1.5px solid rgba(0,229,255,.55);display:flex;align-items:center;justify-content:center;font-weight:800;overflow:hidden;flex-shrink:0}
+.av img{width:100%;height:100%;object-fit:cover}
+.name{font-weight:800;font-size:1.05rem}.meta{font-family:var(--mono);color:var(--muted);font-size:.75rem;margin-top:2px}
+.subline{font-family:var(--mono);font-size:.73rem;color:var(--emerald);margin-top:6px;padding:2px 9px;border-radius:7px;display:inline-block;background:rgba(0,255,157,.1);border:1px solid rgba(0,255,157,.3)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.stat{background:#070c16;border-radius:11px;padding:9px 11px;border:1px solid rgba(255,255,255,.07)}
+.stat .l{font-family:var(--mono);color:var(--muted);font-size:.65rem;text-transform:uppercase}
+.stat .v{font-family:var(--mono);font-weight:700;font-size:.84rem;margin-top:3px;word-break:break-all}
+input{width:100%;padding:13px;border-radius:12px;border:1px solid #263650;background:#070c16;color:#fff;margin-bottom:10px;font-size:16px}
+.btn{width:100%;padding:14px;border:0;border-radius:12px;font-size:16px;font-weight:800;margin-bottom:10px;cursor:pointer}
+.green{background:#00c853;color:#fff}.dark{background:#101a2c;color:#fff;border:1px solid #263650}
+.search{position:relative;margin-bottom:12px}.search input{margin:0;padding-left:38px}
+.search span{position:absolute;left:13px;top:13px}
+.sec{font-family:var(--mono);color:var(--cyan);font-weight:800;letter-spacing:.08em;font-size:.78rem;text-transform:uppercase;margin:16px 2px 8px}
+.menu{background:var(--card);border:1px solid var(--line);border-radius:17px;overflow:hidden}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px;border-bottom:1px solid rgba(255,255,255,.06);cursor:pointer}
+.row:last-child{border-bottom:0}.row:active{background:rgba(0,229,255,.08)}
+.row .t{font-weight:700}.row .d{color:var(--muted);font-size:.78rem;margin-top:2px}
+.tag{background:linear-gradient(90deg,#ff8a00,#ff00e5);border-radius:8px;padding:3px 9px;font-size:11px;font-weight:800;flex-shrink:0}
+.tag.blue{background:linear-gradient(90deg,#2979ff,#00e5ff)}.tag.green{background:linear-gradient(90deg,#00c853,#00ff9d);color:#032}
+#out{white-space:pre-wrap;word-break:break-word;font-family:var(--mono);font-size:.78rem;color:#cfe;max-height:320px;overflow:auto}
+.hidden{display:none!important}
+</style></head><body><div class="wrap">
+
+<div class="top"><div class="brand">● DΞMØN々꧂ CPM2</div>
+<div><button onclick="show('★ SUB — contact @D3MONAG')">★ SUB</button>
+<button onclick="logout()">Logout</button></div></div>
+
+<div class="card"><div class="profile">
+<div class="av" id="av">X2</div>
+<div><div class="name" id="pname">CPM2</div><div class="meta" id="pmeta">Login to your CPM2 account</div>
+<div class="subline" id="psub">Car Parking Multiplayer 2</div></div></div>
+<div class="stats">
+<div class="stat"><div class="l">Money</div><div class="v" id="stMoney">—</div></div>
+<div class="stat"><div class="l">Coins</div><div class="v" id="stCoins">—</div></div>
+</div></div>
+
+<div class="card" id="loginCard">
+<div class="sec" style="margin-top:0">Login CPM2</div>
+<input id="email" type="email" placeholder="Email" autocomplete="username">
+<input id="pass" type="password" placeholder="Password" autocomplete="current-password">
+<button class="btn green" onclick="doLogin(false)">Login</button>
+<button class="btn dark" onclick="doLogin(true)">Register</button>
+</div>
+
+<div id="app" class="hidden">
+<div class="search"><span>🔍</span><input id="q" placeholder="Search function…" oninput="filterRows()"></div>
+
+<div class="sec">Account</div><div class="menu">
+<div class="row" data-n="check account" onclick="act('account')"><div><div class="t">👤 Check account</div><div class="d">Account info</div></div><span class="tag blue">CPM2</span></div>
+<div class="row" data-n="change email password" onclick="callEp('ChangeEmailAndPassword26_1','New email:password')"><div><div class="t">✉️ Change email / password</div><div class="d">Update credentials</div></div><span class="tag">CPM2</span></div>
+<div class="row" data-n="rating rank" onclick="act('rating')"><div><div class="t">⭐ Rating</div><div class="d">Your rating / rank</div></div><span class="tag blue">CPM2</span></div>
+</div>
+
+<div class="sec">Economy</div><div class="menu">
+<div class="row" data-n="check money" onclick="act('money')"><div><div class="t">💵 Check money</div><div class="d">Current balance</div></div><span class="tag green">CPM2</span></div>
+<div class="row" data-n="check coins" onclick="act('coins')"><div><div class="t">🪙 Check coins</div><div class="d">Current coins</div></div><span class="tag green">CPM2</span></div>
+<div class="row" data-n="set money add" onclick="setWallet('money')"><div><div class="t">💰 Set money</div><div class="d">Save wallet money</div></div><span class="tag">CPM2</span></div>
+<div class="row" data-n="set coins add" onclick="setWallet('coins')"><div><div class="t">🪙 Set coins</div><div class="d">Save wallet coins</div></div><span class="tag">CPM2</span></div>
+<div class="row" data-n="award reward" onclick="callEp('AwardReward26_2','Reward data (JSON or text)')"><div><div class="t">🎁 Award reward</div><div class="d">Claim / award</div></div><span class="tag">CPM2</span></div>
+<div class="row" data-n="rewards" onclick="act('rewards')"><div><div class="t">🏆 Rewards</div><div class="d">Your rewards</div></div><span class="tag blue">CPM2</span></div>
+</div>
+
+<div class="sec">Vehicles</div><div class="menu">
+<div class="row" data-n="my cars garage" onclick="act('cars')"><div><div class="t">🚗 My cars</div><div class="d">All cars</div></div><span class="tag blue">CPM2</span></div>
+<div class="row" data-n="check garage" onclick="act('garage')"><div><div class="t">🏠 Check garage</div><div class="d">Garage status</div></div><span class="tag blue">CPM2</span></div>
+<div class="row" data-n="buy car" onclick="callEp('BuyCar26_2','Car ID')"><div><div class="t">🛒 Buy car</div><div class="d">By Car ID</div></div><span class="tag">CPM2</span></div>
+<div class="row" data-n="car price" onclick="callEp('GetCarPrice26_1','Car ID')"><div><div class="t">🏷️ Car price</div><div class="d">By Car ID</div></div><span class="tag blue">CPM2</span></div>
+<div class="row" data-n="sell garage exchange car money" onclick="callEp('SellGarage26_1','Data (JSON or text)')"><div><div class="t">💸 Sell garage</div><div class="d">Exchange for money</div></div><span class="tag">CPM2</span></div>
+<div class="row" data-n="remove car delete" onclick="callEp('RemoveCarFromDatabase26_1','Car ID')"><div><div class="t">🗑️ Remove car</div><div class="d">By Car ID</div></div><span class="tag">CPM2</span></div>
+<div class="row" data-n="slots" onclick="act('slots')"><div><div class="t">🎰 Slots</div><div class="d">Slots collection</div></div><span class="tag blue">CPM2</span></div>
+</div>
+
+<div class="sec">Events &amp; Offers</div><div class="menu">
+<div class="row" data-n="events" onclick="act('events')"><div><div class="t">📅 Events</div><div class="d">Current events</div></div><span class="tag blue">CPM2</span></div>
+<div class="row" data-n="claim event reward" onclick="callEp('ClaimEventReward26_2','Event data (JSON or text)')"><div><div class="t">🎉 Claim event reward</div><div class="d">Event reward</div></div><span class="tag">CPM2</span></div>
+<div class="row" data-n="daily tasks" onclick="act('daily')"><div><div class="t">✅ Daily tasks</div><div class="d">Daily task call</div></div><span class="tag blue">CPM2</span></div>
+<div class="row" data-n="offers shop" onclick="act('offers')"><div><div class="t">🛍️ Offers</div><div class="d">Offers for player</div></div><span class="tag blue">CPM2</span></div>
+</div>
+
+<div class="sec">Clone</div><div class="menu">
+<div class="row" data-n="clone account" onclick="show('Clone CPM2: coming — needs write format confirmed first')"><div><div class="t">🧬 Clone account</div><div class="d">Copy everything</div></div><span class="tag">SOON</span></div>
+<div class="row" data-n="bulk clone" onclick="show('Bulk clone CPM2: coming')"><div><div class="t">👑 Bulk clone</div><div class="d">Many accounts</div></div><span class="tag">SOON</span></div>
+</div>
+</div>
+
+<div class="card" style="margin-top:14px"><div class="sec" style="margin-top:0">Result</div><div id="out">—</div></div>
+</div>
+
+<script>
+const tg=window.Telegram&&Telegram.WebApp; if(tg){tg.ready();tg.expand();}
+const initData=tg?tg.initData:"";
+try{const u=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user;
+ if(u){document.getElementById('pname').textContent=(u.first_name||'CPM2');
+ document.getElementById('pmeta').textContent='ID '+u.id+(u.username?' · @'+u.username:'');
+ if(u.photo_url)document.getElementById('av').innerHTML='<img src="'+u.photo_url+'">';}}catch(e){}
+function show(x){document.getElementById('out').textContent=typeof x==='string'?x:JSON.stringify(x,null,2);}
+async function post(path,body){body.initData=initData;
+ const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+ const t=await r.text(); try{return JSON.parse(t);}catch(e){return{ok:false,error:t.slice(0,200)};}}
+async function doLogin(reg){
+ const email=document.getElementById('email').value.trim(),password=document.getElementById('pass').value;
+ if(!email||!password){show('Enter email and password');return;}
+ show('⏳ '+(reg?'Registering…':'Logging in…'));
+ const j=await post('/api/cpm2/login',{email,password,register:reg});
+ if(j.ok){document.getElementById('loginCard').classList.add('hidden');
+  document.getElementById('app').classList.remove('hidden');
+  document.getElementById('pmeta').textContent=email;show('✅ Logged in as '+email);}
+ else show('❌ '+(j.error||'Failed'));}
+function logout(){document.getElementById('app').classList.add('hidden');
+ document.getElementById('loginCard').classList.remove('hidden');show('Logged out');}
+async function act(name){show('⏳ '+name+'…');
+ const j=await post('/api/cpm2/action',{action:name});
+ if(j.ok){show(j.result);
+  const d=j.result&&j.result.decrypted;
+  if(name==='money'&&d!==undefined)document.getElementById('stMoney').textContent=d;
+  if(name==='coins'&&d!==undefined)document.getElementById('stCoins').textContent=d;}
+ else show('❌ '+(j.error||'Failed'));}
+async function callEp(endpoint,label){
+ const v=prompt(label); if(v===null)return;
+ let data=v; try{data=JSON.parse(v);}catch(e){}
+ show('⏳ '+endpoint+'…');
+ const j=await post('/api/cpm2/call',{endpoint,data});
+ show(j.ok?j.result:('❌ '+(j.error||'Failed')));}
+async function setWallet(kind){
+ const v=prompt(kind==='money'?'Money amount':'Coins amount'); if(v===null)return;
+ const n=parseInt(v,10); if(isNaN(n)){show('Invalid amount');return;}
+ show('⏳ Saving '+kind+'…');
+ const data={}; data[kind]=n;
+ const j=await post('/api/cpm2/call',{endpoint:'SaveWalletData26_1',data});
+ show(j.ok?j.result:('❌ '+(j.error||'Failed')));}
+function filterRows(){const q=document.getElementById('q').value.toLowerCase();
+ document.querySelectorAll('.row').forEach(r=>{
+  r.style.display=(!q||r.dataset.n.includes(q)||r.textContent.toLowerCase().includes(q))?'':'none';});}
+</script></body></html>

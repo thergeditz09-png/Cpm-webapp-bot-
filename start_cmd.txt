@@ -1,0 +1,5 @@
+Use this as Altare STARTUP command (one line):
+
+pip install -U --prefix .local -r requirements.txt && PYTHONPATH=/home/container/.local/lib/python3.14/site-packages python bot.py
+
+OR Main file = bot.py and let egg install requirements (REQUIREMENTS_FILE=requirements.txt)
